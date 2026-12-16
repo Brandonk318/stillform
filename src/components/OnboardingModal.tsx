@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { CONTRAINDICATION_RULES, FOCUS_GOAL_OPTIONS } from '../data/contraindications';
-import { useApp } from '../state/AppContext';
+import { useApp } from '../state/useApp';
 import type { ContraindicationId } from '../types/domain';
 
 export function OnboardingModal() {

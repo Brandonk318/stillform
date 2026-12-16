@@ -48,7 +48,7 @@ export const LIVE_SESSIONS: LiveSession[] = [
     twoWayCameraOptional: false,
     spotsOpen: 48,
     description: 'Short guided pause softening frown-line tension and refreshing screen-tired eyes.',
-    image: MEDIA.heroSculpt,
+    image: MEDIA.eyeRitual,
   },
   {
     id: 'live_wall_pilates',
@@ -80,7 +80,7 @@ export const LIVE_SESSIONS: LiveSession[] = [
     twoWayCameraOptional: false,
     spotsOpen: 36,
     description: 'Climb right under the covers. Long extended-exhale breathing, constructive rest, and slow jaw softening—pure audio comfort.',
-    image: MEDIA.hubBed,
+    image: MEDIA.eveningBed,
   },
   {
     id: 'live_sunday_deep',

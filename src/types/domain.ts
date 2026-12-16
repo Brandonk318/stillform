@@ -1,4 +1,4 @@
-export type NavTab = 'today' | 'practice' | 'mirror' | 'journal' | 'community' | 'settings';
+export type NavTab = 'today' | 'practice' | 'maker' | 'archive' | 'mirror' | 'journal' | 'community' | 'settings';
 
 export type CategoryHub = 'facial' | 'bed' | 'chair' | 'yoga';
 
@@ -231,6 +231,10 @@ export type RoutineStep = {
   durationSec: number;
   restSec: number;
   difficulty: DifficultyLevel;
+  phaseLabel?: 'warmup' | 'main' | 'cooldown';
+  customNote?: string;
+  isCustomRest?: boolean;
+  restLabel?: string;
   substitutedFromTitle?: string;
   substitutionReason?: string;
 };
@@ -249,6 +253,9 @@ export type Routine = {
   isFreePreview: boolean;
   programId?: string;
   programDay?: number;
+  customWorkoutId?: string;
+  coverKey?: string;
+  preferredSoundscape?: SoundscapeId;
   createdAt: string;
   config?: SequenceConfig;
 };
@@ -390,6 +397,11 @@ export type OfflinePackMeta = {
   stepCount: number;
   totalMinutes: number;
   approxKb: number;
+  source?: 'daily' | 'builder' | 'custom' | 'micro' | 'bootcamp' | 'history';
+  hub?: CategoryHub;
+  programId?: string;
+  programDay?: number;
+  customWorkoutId?: string;
 };
 
 export type LiveSession = {
@@ -490,14 +502,103 @@ export type AccountState = {
   deviceId: string;
 };
 
+export type CustomSideOverride = 'auto' | 'center' | 'both' | 'left' | 'right';
+
+export type CustomWorkoutBlock =
+  | {
+      id: string;
+      kind: 'exercise';
+      exerciseId: string;
+      phase: 'warmup' | 'main' | 'cooldown';
+      durationSec: number;
+      restAfterSec: number;
+      difficulty: DifficultyLevel;
+      sideOverride: CustomSideOverride;
+      note?: string;
+    }
+  | {
+      id: string;
+      kind: 'rest';
+      phase: 'warmup' | 'main' | 'cooldown';
+      label: string;
+      durationSec: number;
+      note?: string;
+    };
+
+export type CustomWorkout = {
+  id: string;
+  title: string;
+  description: string;
+  hub: CategoryHub;
+  coverKey: string;
+  folder: string;
+  tags: string[];
+  eyesFreeRecommended: boolean;
+  defaultRestSec: number;
+  defaultDifficulty: DifficultyLevel;
+  soundscape?: SoundscapeId;
+  blocks: CustomWorkoutBlock[];
+  pinned: boolean;
+  archived: boolean;
+  isStarterTemplate?: boolean;
+  playCount: number;
+  lastPlayedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WorkoutAnalysis = {
+  totalSec: number;
+  activeSec: number;
+  restSec: number;
+  totalMinutes: number;
+  exerciseCount: number;
+  expandedStepCount: number;
+  customRestCount: number;
+  facialCount: number;
+  bodyCount: number;
+  facialPct: number;
+  uniqueMuscleIds: string[];
+  uniqueMuscleCount: number; // out of 57
+  equipmentList: string[];
+  slipRecommended: boolean;
+  blockedBlockIds: string[];
+  blockedCount: number;
+};
+
+export type GuideArticle = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  readMinutes: number;
+  summary: string;
+  coverKey: string;
+  keyTakeaway: string;
+  sections: { heading: string; body: string }[];
+  relatedStyle?: RoutineStyle;
+};
+
+export type OfflineProgress = {
+  active: boolean;
+  label: string;
+  completed: number;
+  total: number;
+};
+
 export type SessionHistoryItem = {
   id: string;
   routineId: string;
   title: string;
+  hub?: CategoryHub;
   completedAt: string;
   durationSec: number;
   exerciseIds: string[];
   feel?: 'lighter' | 'balanced' | 'tired';
+  note?: string;
+  pinned?: boolean;
+  customWorkoutId?: string;
+  programId?: string;
+  programDay?: number;
   romDegrees?: number;
 };
 
@@ -517,6 +618,7 @@ export type UserState = {
   reminders: ReminderItem[];
   skinProfile: SkinProfile;
   latestScan: DiagnosticScanResult | null;
+  scanHistory: DiagnosticScanResult[];
   todayCheckIn: DailyCheckIn | null;
   streakDays: number;
   longestStreak: number;
@@ -524,6 +626,8 @@ export type UserState = {
   totalMinutes: number;
   totalSessions: number;
   programProgress: Record<string, number[]>; // programId -> completed day numbers
+  customWorkouts: CustomWorkout[];
+  archiveFolders: string[];
   skincareSteps: SkincareStep[];
   wellnessLogs: Record<string, WellnessDayLog>;
   sessionHistory: SessionHistoryItem[];

@@ -24,14 +24,34 @@ body {
   background-attachment: fixed;
 }
 
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
 html[data-theme='dim'] body {
   background-image:
     radial-gradient(ellipse 800px 500px at 10% -5%, rgba(215, 139, 115, 0.06), transparent 65%),
     radial-gradient(ellipse 700px 460px at 90% 10%, rgba(141, 176, 150, 0.05), transparent 60%);
 }
 
+html[data-theme='dim'] body::before {
+  opacity: 0.02;
+}
+
 html[data-contrast='high'] body {
   background-image: none;
+}
+
+html[data-contrast='high'] body::before {
+  display: none;
 }
 
 img,
@@ -190,6 +210,44 @@ html[data-contrast='high'] :focus-visible {
   }
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .animate-in {
+  animation: fadeIn var(--dur-med) var(--ease-out) backwards;
+}
+
+.serif-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 380;
+  font-variation-settings: 'SOFT' 70, 'WONK' 0;
+}
+
+.page-loader {
+  min-height: 44vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 20px;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   animation: fadeSlideUp var(--dur-med) var(--ease-out) both;
+}
+
+.page-loader-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sage);
+  animation: gentlePulse 1.6s ease-in-out infinite;
 }

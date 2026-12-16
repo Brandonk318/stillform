@@ -26,6 +26,18 @@
   gap: 16px;
 }
 
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: -4px;
+}
+
 .hero-copy h1 {
   max-width: 16ch;
 }
@@ -43,6 +55,26 @@
   background: var(--bg-recessed);
 }
 
+.hero-media::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(44px, 14%, 112px);
+  background: linear-gradient(
+    to right,
+    var(--bg-surface) 0%,
+    color-mix(in srgb, var(--bg-surface) 74%, transparent) 36%,
+    color-mix(in srgb, var(--bg-surface) 24%, transparent) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-contrast='high'] .hero-media::before {
+  display: none;
+}
+
 .hero-media img {
   width: 100%;
   height: 100%;
@@ -55,6 +87,7 @@
   bottom: 14px;
   left: 14px;
   right: 14px;
+  z-index: 2;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   background: rgba(28, 24, 21, 0.72);
@@ -74,6 +107,9 @@
   .hero-media {
     order: -1;
     height: 240px;
+  }
+  .hero-media::before {
+    display: none;
   }
 }
 
@@ -545,4 +581,525 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+/* App shell offline indicator & service worker update banner */
+.offline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid color-mix(in srgb, var(--amber) 24%, transparent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.update-banner {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.update-banner-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 10px clamp(16px, 3vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--ink-primary);
+}
+
+.update-banner-inner .icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* Interactive Breathing Pacer */
+.pacer-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(22px, 3.6vw, 40px);
+  padding: clamp(22px, 3vw, 32px);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.pacer-ring-wrap {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.pacer-progress-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.pacer-progress-arc {
+  transition: stroke-dashoffset 0.9s linear, stroke 0.5s var(--ease-out);
+}
+
+.pacer-ring {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--sage-soft) 90%, var(--bg-surface)) 0%,
+    var(--sage-soft) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--sage) 28%, transparent);
+  transform: scale(0.78);
+  transition:
+    transform 420ms var(--ease-out),
+    background 500ms var(--ease-out),
+    border-color 500ms var(--ease-out);
+  will-change: transform;
+}
+
+.pacer-ring-inner {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sage) 22%, transparent);
+}
+
+.pacer-ring.inhale {
+  transform: scale(1.06);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent-soft) 72%, var(--bg-surface)) 0%,
+    color-mix(in srgb, var(--accent-soft) 60%, var(--sage-soft)) 100%
+  );
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  transition:
+    transform var(--phase-dur, 4s) cubic-bezier(0.37, 0, 0.63, 1),
+    background 600ms var(--ease-out),
+    border-color 600ms var(--ease-out);
+}
+
+.pacer-ring.hold {
+  transform: scale(1.06);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--sage-soft) 96%, var(--bg-surface)) 0%,
+    color-mix(in srgb, var(--sage) 18%, var(--sage-soft)) 100%
+  );
+  border-color: color-mix(in srgb, var(--sage) 44%, transparent);
+  transition:
+    transform 300ms var(--ease-out),
+    background 500ms var(--ease-out),
+    border-color 500ms var(--ease-out);
+}
+
+.pacer-ring.exhale {
+  transform: scale(0.76);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--sage-soft) 80%, var(--bg-recessed)) 0%,
+    var(--bg-recessed) 100%
+  );
+  border-color: color-mix(in srgb, var(--sage) 24%, transparent);
+  transition:
+    transform var(--phase-dur, 6s) cubic-bezier(0.37, 0, 0.63, 1),
+    background 700ms var(--ease-out),
+    border-color 700ms var(--ease-out);
+}
+
+.pacer-ring.rest {
+  transform: scale(0.76);
+  background: var(--bg-recessed);
+  border-color: var(--line-strong);
+  transition:
+    transform 400ms var(--ease-out),
+    background 500ms var(--ease-out),
+    border-color 500ms var(--ease-out);
+}
+
+.pacer-ring.complete {
+  transform: scale(0.92);
+  background: var(--sage-soft);
+  border-color: var(--sage);
+}
+
+html[data-motion='reduced'] .pacer-ring,
+html[data-motion='reduced'] .pacer-ring.inhale,
+html[data-motion='reduced'] .pacer-ring.hold,
+html[data-motion='reduced'] .pacer-ring.exhale,
+html[data-motion='reduced'] .pacer-ring.rest {
+  transform: scale(0.92);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pacer-ring,
+  .pacer-ring.inhale,
+  .pacer-ring.hold,
+  .pacer-ring.exhale,
+  .pacer-ring.rest {
+    transform: scale(0.92);
+    transition: none;
+  }
+}
+
+html[data-contrast='high'] .pacer-ring {
+  border-width: 2px;
+  border-color: var(--line-strong);
+}
+
+.pacer-readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.pacer-phase-word {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.pacer-digit {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 450;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink-primary);
+}
+
+.pacer-content {
+  min-width: 0;
+}
+
+.pacer-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 450;
+  line-height: 1.2;
+}
+
+.pacer-note {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  max-width: 56ch;
+}
+
+.pacer-stats {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.pacer-preset-chip {
+  min-height: 36px;
+  padding: 5px 13px;
+  font-size: 0.82rem;
+}
+
+.pacer-actions {
+  gap: 8px;
+}
+
+@media (max-width: 680px) {
+  .pacer-card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .pacer-content {
+    width: 100%;
+  }
+  .pacer-content .row-between,
+  .pacer-content .chip-row,
+  .pacer-actions {
+    justify-content: center;
+  }
+  .pacer-note {
+    margin: 0 auto;
+  }
+}
+
+/* Editorial Guide Reading Modal */
+.guide-modal-panel {
+  max-width: 740px;
+}
+
+.guide-modal-scroll {
+  padding-top: clamp(16px, 2.4vw, 24px);
+  padding-bottom: clamp(22px, 3vw, 32px);
+}
+
+.guide-modal-cover {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-recessed);
+  margin-bottom: clamp(20px, 2.8vw, 28px);
+}
+
+.guide-modal-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+}
+
+.guide-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(24, 20, 18, 0.78);
+  backdrop-filter: blur(8px);
+  color: #F4EFE8;
+  border: 1px solid rgba(244, 239, 232, 0.24);
+}
+
+.guide-modal-close:hover {
+  background: rgba(24, 20, 18, 0.92);
+  color: #FFFFFF;
+}
+
+html[data-contrast='high'] .guide-modal-close {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 2px solid var(--ink-primary);
+}
+
+.guide-article-body {
+  max-width: 62ch;
+  margin: 0 auto;
+}
+
+.guide-modal-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+  font-weight: 450;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+
+.guide-modal-summary {
+  font-size: 1.02rem;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+.guide-takeaway {
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.guide-sections {
+  margin-top: 6px;
+  gap: 20px;
+}
+
+.guide-section h3 {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--ink-primary);
+}
+
+.guide-section p {
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--ink-secondary);
+}
+
+/* Compact Editorial Guide Cards (vertical & horizontal) */
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+  text-align: left;
+  transition:
+    transform var(--dur-med) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.guide-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--line-strong);
+}
+
+.guide-card-horizontal {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.guide-card-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-recessed);
+  flex-shrink: 0;
+}
+
+.guide-card-horizontal .guide-card-media {
+  width: 36%;
+  max-width: 210px;
+  aspect-ratio: auto;
+  min-height: 140px;
+}
+
+.guide-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.guide-card:hover .guide-card-media img {
+  transform: scale(1.03);
+}
+
+.guide-card-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-card-body p {
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.guide-card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .guide-card-horizontal {
+    flex-direction: column;
+  }
+  .guide-card-horizontal .guide-card-media {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+}
+
+/* Rotating Daily Science Insight Strip */
+.insight-banner {
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--bg-recessed);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sage);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.insight-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 68ch;
+  flex: 1 1 280px;
+}
+
+.insight-banner-copy strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.insight-banner-copy p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+html[data-contrast='high'] .insight-banner {
+  border-color: var(--line-strong);
+  border-left-width: 4px;
+}
+
+/* Custom Workout Maker Invitation Band */
+.maker-cta-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(18px, 3vw, 32px);
+  flex-wrap: wrap;
+  padding: clamp(22px, 3vw, 32px);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    115deg,
+    var(--bg-surface) 0%,
+    color-mix(in srgb, var(--bg-recessed) 68%, var(--bg-surface)) 100%
+  );
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.maker-cta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 56ch;
+  flex: 1 1 280px;
+}
+
+.maker-cta-copy p {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+html[data-contrast='high'] .maker-cta-band {
+  background: var(--bg-surface);
+  border-color: var(--line-strong);
 }

@@ -1,18 +1,64 @@
 {
   "name": "Stillform — Facial Sculpting & Gentle Movement",
   "short_name": "Stillform",
-  "description": "Privacy-first guided facial exercises, bed Pilates, chair mobility, and restorative yoga with on-device vision and eyes-free audio.",
-  "start_url": "/",
+  "description": "Privacy-first guided facial exercises, 57-muscle face yoga, bed Pilates, chair mobility, and restorative yoga with on-device vision, custom workout maker, archive, and offline mode.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#F6F2EC",
-  "theme_color": "#A4523A",
+  "theme_color": "#231F1D",
   "orientation": "any",
+  "categories": ["health", "fitness", "lifestyle"],
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Flow",
+      "short_name": "Today",
+      "url": "./#tab=today",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Workout Maker",
+      "short_name": "Maker",
+      "url": "./#tab=maker",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Workout Archive",
+      "short_name": "Archive",
+      "url": "./#tab=archive",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mirror AI",
+      "short_name": "Mirror",
+      "url": "./#tab=mirror",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

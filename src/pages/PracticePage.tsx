@@ -1,10 +1,14 @@
-import { MEDIA } from '../data/media';
 import {
+  ArrowRight,
+  BookmarkPlus,
+  BookOpen,
   Check,
   Download,
   EyeOff,
   Heart,
+  Pencil,
   Play,
+  Plus,
   RefreshCw,
   Search,
   ShieldAlert,
@@ -12,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ExerciseDetailModal } from '../components/ExerciseDetailModal';
+import { GuideModal } from '../components/GuideModal';
 import {
   ALL_EXERCISES,
   BODY_EXERCISES,
@@ -24,6 +29,8 @@ import {
   REST_OPTIONS,
   ROUTINE_STYLE_OPTIONS,
 } from '../data/exercises';
+import { GUIDE_ARTICLES } from '../data/guides';
+import { MEDIA } from '../data/media';
 import { MICRO_ROUTINES, PROGRAM_TRACKS } from '../data/programs';
 import { checkExerciseSafety } from '../engine/safety';
 import {
@@ -32,16 +39,21 @@ import {
   countUniqueConfigurations,
   generateSequence,
 } from '../engine/sequenceEngine';
-import { useApp } from '../state/AppContext';
+import { useApp } from '../state/useApp';
 import type {
   BoostId,
   CategoryHub,
   Exercise,
   FitnessLevel,
+  GuideArticle,
   Modality,
   ProgramTrack,
   RoutineStyle,
 } from '../types/domain';
+
+function resolveMediaCover(key: string): string {
+  return key in MEDIA ? MEDIA[key as keyof typeof MEDIA] : MEDIA.makerStudio;
+}
 
 export function PracticePage() {
   const {
@@ -51,11 +63,18 @@ export function PracticePage() {
     libraryHubFilter,
     setLibraryHubFilter,
     offlinePacks,
+    offlineProgress,
     startRoutine,
     downloadRoutineOffline,
+    downloadBootcampOffline,
+    openMakerNew,
+    openMakerFromRoutine,
+    saveRoutineAsCustomWorkout,
     toggleFavorite,
     notify,
   } = useApp();
+
+  const [selectedGuide, setSelectedGuide] = useState<GuideArticle | null>(null);
 
   // Sequence builder state
   const [style, setStyle] = useState<RoutineStyle>(
@@ -145,9 +164,19 @@ export function PracticePage() {
           <p className="eyebrow">Practice studio</p>
           <h1>Every movement, tailored &amp; safe</h1>
           <p>
-            {FACIAL_EXERCISES.length} facial &amp; neck exercises paired with {BODY_EXERCISES.length} bed, chair,
-            Wall Pilates, Tai Chi, and restorative movements — {ALL_EXERCISES.length} unique entries in total.
+            {`${FACIAL_EXERCISES.length} facial & neck exercises paired with ${BODY_EXERCISES.length} bed, chair, Wall Pilates, Tai Chi, and restorative movements — ${ALL_EXERCISES.length} unique entries in total.`}
           </p>
+          <div className="row" style={{ marginTop: 14 }}>
+            <button
+              id="practice-open-maker-btn"
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => openMakerNew()}
+            >
+              <Plus size={15} aria-hidden="true" />
+              Build custom workout
+            </button>
+          </div>
         </div>
 
         <div className="segmented" role="tablist" aria-label="Practice studio sections">
@@ -156,6 +185,7 @@ export function PracticePage() {
             ['builder', 'Sequence Builder'],
             ['programs', 'Bootcamps'],
             ['library', `Library (${ALL_EXERCISES.length})`],
+            ['guides', `Guides (${GUIDE_ARTICLES.length})`],
           ] as const).map(([id, label]) => (
             <button
               key={id}
@@ -253,7 +283,7 @@ export function PracticePage() {
 
               <article className="media-card">
                 <div className="media-card-img">
-                  <img src={MEDIA.hubYoga} alt="Tai Chi and mindful breath" />
+                  <img src={MEDIA.taichiFlow} alt="Tai Chi walking balance and mindful breath flow" />
                 </div>
                 <div className="media-card-body">
                   <h3>Tai Chi Walking</h3>
@@ -279,12 +309,12 @@ export function PracticePage() {
               {MICRO_ROUTINES.map((m) => (
                 <div key={m.id} className="micro-card">
                   <div className="row-between">
-                    <span className="tag tabular">{m.minutes} min</span>
+                    <span className="tag tabular">{`${m.minutes} min`}</span>
                     {m.eyesFreeRecommended && <span className="tag tag-sage">Eyes-free</span>}
                   </div>
                   <h3>{m.title}</h3>
                   <p style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>{m.subtitle}</p>
-                  <div className="row" style={{ marginTop: 'auto', paddingTop: 8 }}>
+                  <div className="row" style={{ marginTop: 'auto', paddingTop: 8, gap: 6 }}>
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
@@ -293,18 +323,31 @@ export function PracticePage() {
                         if (rt) startRoutine(rt);
                       }}
                     >
-                      <Play size={13} /> Start
+                      <Play size={13} aria-hidden="true" /> Start
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      aria-label={`Edit ${m.title} in Workout Maker`}
+                      title="Edit in Workout Maker"
+                      onClick={() => {
+                        const rt = buildMicroRoutine(m.id, user.contraindications, user.defaultRestSec, user.defaultDifficulty);
+                        if (rt) openMakerFromRoutine(rt);
+                      }}
+                    >
+                      <Pencil size={14} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
                       aria-label={`Save ${m.title} offline`}
+                      title="Save offline"
                       onClick={() => {
                         const rt = buildMicroRoutine(m.id, user.contraindications, user.defaultRestSec, user.defaultDifficulty);
-                        if (rt) downloadRoutineOffline(rt);
+                        if (rt) downloadRoutineOffline(rt, 'micro');
                       }}
                     >
-                      <Download size={14} />
+                      <Download size={14} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -461,20 +504,42 @@ export function PracticePage() {
               <p style={{ fontSize: '0.88rem', marginTop: 4 }}>{generatedRoutine.subtitle}</p>
             </div>
 
-            <div className="row">
+            <div className="row" style={{ gap: 8 }}>
               <button id="seq-start-btn" type="button" className="btn btn-primary" onClick={() => startRoutine(generatedRoutine)}>
-                <Play size={16} /> Start flow
+                <Play size={16} aria-hidden="true" /> Start flow
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => startRoutine(generatedRoutine, true)}>
-                <EyeOff size={15} /> Eyes-free
+                <EyeOff size={15} aria-hidden="true" /> Eyes-free
+              </button>
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-soft btn-sm"
+                onClick={() => downloadRoutineOffline(generatedRoutine, 'builder')}
+              >
+                {offlinePacks.some((p) => p.routineId === generatedRoutine.id) ? (
+                  <Check size={14} aria-hidden="true" />
+                ) : (
+                  <Download size={14} aria-hidden="true" />
+                )}
+                Save offline
               </button>
               <button
                 type="button"
                 className="btn btn-soft btn-sm"
-                onClick={() => downloadRoutineOffline(generatedRoutine)}
+                onClick={() => saveRoutineAsCustomWorkout(generatedRoutine)}
               >
-                {offlinePacks.some((p) => p.routineId === generatedRoutine.id) ? <Check size={14} /> : <Download size={14} />}
-                Save offline
+                <BookmarkPlus size={14} aria-hidden="true" />
+                Save to Archive
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => openMakerFromRoutine(generatedRoutine)}
+              >
+                <Pencil size={13} aria-hidden="true" />
+                Customize in Maker
               </button>
             </div>
 
@@ -525,6 +590,8 @@ export function PracticePage() {
             {visiblePrograms.map((prog) => {
               const done = user.programProgress[prog.id] ?? [];
               const nextDay = Math.min(prog.durationDays, done.length + 1);
+              const cachedDays = offlinePacks.filter((p) => p.programId === prog.id).length;
+              const allDaysCached = cachedDays >= prog.durationDays;
               return (
                 <article key={prog.id} className="media-card">
                   <div className="media-card-img" style={{ aspectRatio: '16 / 9' }}>
@@ -532,9 +599,15 @@ export function PracticePage() {
                   </div>
                   <div className="media-card-body">
                     <div className="row">
-                      <span className="tag tabular">{prog.durationDays} days</span>
+                      <span className="tag tabular">{`${prog.durationDays} days`}</span>
                       <span className="tag">{prog.minutesPerDay}</span>
                       {prog.isAdaptive && <span className="tag tag-sage">Inclusive adaptive</span>}
+                      {cachedDays > 0 && (
+                        <span className="tag tag-sage tabular">
+                          <Check size={12} aria-hidden="true" />
+                          {`${cachedDays} / ${prog.durationDays} offline`}
+                        </span>
+                      )}
                       <span className={prog.isFreePreview ? 'tag tag-sage' : 'tag'}>
                         {prog.isFreePreview ? 'Free' : 'Full Studio (local preview unlocked)'}
                       </span>
@@ -542,14 +615,23 @@ export function PracticePage() {
                     <h2>{prog.title}</h2>
                     <p style={{ fontSize: '0.9rem' }}>{prog.description}</p>
                     <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                      <strong>Realistic expectation:</strong> {prog.scienceExpectation}
+                      <strong>Realistic expectation:</strong>{' '}{prog.scienceExpectation}
                     </p>
                     <div className="progress-track" style={{ marginTop: 4 }}>
                       <div className="progress-fill sage" style={{ width: `${(done.length / prog.durationDays) * 100}%` }} />
                     </div>
-                    <div className="media-card-foot">
-                      <span className="meta-line tabular">{done.length} / {prog.durationDays} days done</span>
-                      <div className="row">
+                    <div className="media-card-foot" style={{ flexWrap: 'wrap', gap: 10 }}>
+                      <span className="meta-line tabular">{`${done.length} / ${prog.durationDays} days done`}</span>
+                      <div className="row" style={{ gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn btn-soft btn-sm"
+                          disabled={Boolean(offlineProgress?.active)}
+                          onClick={() => downloadBootcampOffline(prog.id)}
+                        >
+                          {allDaysCached ? <Check size={13} aria-hidden="true" /> : <Download size={13} aria-hidden="true" />}
+                          {allDaysCached ? 'All days offline' : 'Save all days offline'}
+                        </button>
                         <button
                           type="button"
                           className="btn btn-secondary btn-sm"
@@ -568,7 +650,7 @@ export function PracticePage() {
                             if (rt) startRoutine(rt);
                           }}
                         >
-                          <Play size={14} /> Start Day {nextDay}
+                          <Play size={14} aria-hidden="true" />{` Start Day ${nextDay}`}
                         </button>
                       </div>
                     </div>
@@ -713,10 +795,60 @@ export function PracticePage() {
           {visibleCount < filteredExercises.length && (
             <div style={{ textAlign: 'center' }}>
               <button type="button" className="btn btn-secondary" onClick={() => setVisibleCount((c) => c + 48)}>
-                Load 48 more movements ({filteredExercises.length - visibleCount} remaining)
+                {`Load 48 more movements (${filteredExercises.length - visibleCount} remaining)`}
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {/* === TECHNIQUE & SCIENCE GUIDES === */}
+      {practiceSection === 'guides' && (
+        <div className="stack-md">
+          <div className="surface-recessed row-between" style={{ padding: '16px 20px' }}>
+            <div className="row" style={{ gap: 10 }}>
+              <BookOpen size={18} color="var(--sage)" aria-hidden="true" />
+              <div>
+                <strong style={{ fontSize: '0.96rem', display: 'block' }}>Evidence-grounded studio notes</strong>
+                <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                  Short 2–3 minute reads on lymphatic pressure, balancing all 57 facial muscles, safe tongue posture, and adaptive care — stored offline.
+                </span>
+              </div>
+            </div>
+            <span className="tag tag-sage tabular">{`${GUIDE_ARTICLES.length} guides`}</span>
+          </div>
+
+          <div className="grid-2">
+            {GUIDE_ARTICLES.map((article) => (
+              <button
+                key={article.id}
+                type="button"
+                className="media-card"
+                onClick={() => setSelectedGuide(article)}
+              >
+                <div className="media-card-img" style={{ aspectRatio: '16 / 9' }}>
+                  <img src={resolveMediaCover(article.coverKey)} alt={article.title} />
+                </div>
+                <div className="media-card-body">
+                  <div className="row" style={{ gap: 8 }}>
+                    <span className="tag">{article.eyebrow}</span>
+                    <span className="tag tag-sage tabular">{`${article.sections.length} sections`}</span>
+                  </div>
+                  <h2>{article.title}</h2>
+                  <p style={{ fontSize: '0.9rem' }}>{article.summary}</p>
+                  <div className="surface-recessed" style={{ padding: '10px 12px', marginTop: 4, fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
+                    <strong>Key takeaway:</strong>{' '}{article.keyTakeaway}
+                  </div>
+                  <div className="media-card-foot" style={{ width: '100%' }}>
+                    <span className="meta-line tabular">{`${article.readMinutes} min read`}</span>
+                    <span className="btn-link" style={{ minHeight: 26, fontSize: '0.86rem' }}>
+                      Read full guide <ArrowRight size={14} aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -778,6 +910,10 @@ export function PracticePage() {
 
       {inspectedExercise && (
         <ExerciseDetailModal exercise={inspectedExercise} onClose={() => setInspectedExercise(null)} />
+      )}
+
+      {selectedGuide && (
+        <GuideModal article={selectedGuide} onClose={() => setSelectedGuide(null)} />
       )}
     </div>
   );

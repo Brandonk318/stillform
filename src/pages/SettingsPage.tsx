@@ -1,5 +1,6 @@
 import {
   Accessibility,
+  ArrowRight,
   Bell,
   CreditCard,
   Download,
@@ -14,13 +15,14 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { OfflinePanel } from '../components/OfflinePanel';
 import { CONTRAINDICATION_RULES } from '../data/contraindications';
 import { ALL_EXERCISES } from '../data/exercises';
 import { checkExerciseSafety } from '../engine/safety';
 import { BILLING_PLANS } from '../services/adapters';
 import { formatShortDate } from '../services/format';
 import { estimateStorageUsageKb, getOfflineRoutine } from '../services/storage';
-import { useApp } from '../state/AppContext';
+import { useApp } from '../state/useApp';
 import type { ContraindicationId } from '../types/domain';
 
 export function SettingsPage() {
@@ -28,6 +30,8 @@ export function SettingsPage() {
     user,
     photos,
     offlinePacks,
+    setActiveTab,
+    setArchiveSection,
     toggleContraindication,
     updateAccessibility,
     updateDefaults,
@@ -392,103 +396,127 @@ export function SettingsPage() {
 
       {/* === OFFLINE DOWNLOADS & PRIVACY LEDGER === */}
       {section === 'offline' && (
-        <div className="grid-2">
-          <section className="surface surface-pad stack-md">
-            <div className="row-between">
-              <div className="row">
-                <Download size={20} aria-hidden="true" />
-                <h2>Saved offline routines</h2>
-              </div>
-              <span className="tag tabular">~{storageInfo.usedKb} KB used</span>
-            </div>
-            <p style={{ fontSize: '0.88rem' }}>
-              Saved in local IndexedDB alongside our PWA Service Worker and 100% offline procedural audio engine —
-              ready for flights or airplane-mode bedside sessions.
-            </p>
-            {offlinePacks.length === 0 ? (
-              <div className="surface-recessed" style={{ padding: 20 }}>
-                <p style={{ fontSize: '0.88rem' }}>
-                  No routines downloaded yet. Tap <strong>Offline</strong> on Today’s flow, any micro-routine, or inside
-                  the Sequence Builder.
-                </p>
-              </div>
-            ) : (
-              <div>
-                {offlinePacks.map((pack) => (
-                  <div key={pack.routineId} className="step-row">
-                    <div>
-                      <strong style={{ fontSize: '0.93rem', display: 'block' }}>{pack.title}</strong>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                        {pack.totalMinutes} min · {pack.stepCount} steps · {pack.approxKb} KB · Saved {formatShortDate(pack.savedAt)}
-                      </span>
-                    </div>
-                    <div className="row">
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        onClick={async () => {
-                          const rt = await getOfflineRoutine(pack.routineId);
-                          if (rt) startRoutine(rt);
-                        }}
-                      >
-                        <Play size={13} /> Play
-                      </button>
-                      <button type="button" className="icon-btn" aria-label={`Delete offline ${pack.title}`} onClick={() => removeOfflinePack(pack.routineId)}>
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+        <div className="stack-lg">
+          <OfflinePanel />
 
-          <section className="surface surface-pad stack-md">
-            <div className="row">
-              <Lock size={20} color="var(--sage)" aria-hidden="true" />
-              <h2>Privacy ledger &amp; data control</h2>
-            </div>
-            <div className="grid-2" style={{ gap: 10 }}>
-              <div className="surface-recessed" style={{ padding: 14 }}>
-                <div className="stat-value tabular" style={{ color: 'var(--sage-ink)' }}>0 bytes</div>
-                <div className="stat-label">Camera video uploaded to cloud</div>
+          <div className="grid-2">
+            <section className="surface surface-pad stack-md">
+              <div className="row-between">
+                <div className="row">
+                  <Download size={20} aria-hidden="true" />
+                  <h2>Saved offline routines</h2>
+                </div>
+                <span className="tag tabular">{`~${storageInfo.usedKb} KB used`}</span>
               </div>
-              <div className="surface-recessed" style={{ padding: 14 }}>
-                <div className="stat-value tabular">{photos.length}</div>
-                <div className="stat-label">Journal photos (IndexedDB only)</div>
+              <p style={{ fontSize: '0.88rem' }}>
+                Saved in local IndexedDB alongside our PWA Service Worker and 100% offline procedural audio engine —
+                ready for flights or airplane-mode bedside sessions.
+              </p>
+              {offlinePacks.length === 0 ? (
+                <div className="surface-recessed" style={{ padding: 20 }}>
+                  <p style={{ fontSize: '0.88rem' }}>
+                    No routines downloaded yet. Tap{' '}<strong>Offline</strong>{' '}on Today’s flow, any micro-routine, or inside
+                    the Sequence Builder.
+                  </p>
+                </div>
+              ) : (
+                <div style={{ maxHeight: 360, overflowY: 'auto', paddingRight: 4 }}>
+                  {offlinePacks.map((pack) => (
+                    <div key={pack.routineId} className="step-row">
+                      <div>
+                        <strong style={{ fontSize: '0.93rem', display: 'block' }}>{pack.title}</strong>
+                        <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                          {`${pack.totalMinutes} min · ${pack.stepCount} steps · ${pack.approxKb} KB · Saved ${formatShortDate(pack.savedAt)}`}
+                        </span>
+                      </div>
+                      <div className="row">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={async () => {
+                            const rt = await getOfflineRoutine(pack.routineId);
+                            if (rt) startRoutine(rt);
+                          }}
+                        >
+                          <Play size={13} aria-hidden="true" /> Play
+                        </button>
+                        <button type="button" className="icon-btn" aria-label={`Delete offline ${pack.title}`} onClick={() => removeOfflinePack(pack.routineId)}>
+                          <Trash2 size={15} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div style={{ marginTop: 'auto', paddingTop: 4 }}>
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={() => {
+                    setArchiveSection('offline');
+                    setActiveTab('archive');
+                  }}
+                >
+                  Open full Offline Vault <ArrowRight size={15} aria-hidden="true" />
+                </button>
               </div>
-            </div>
-            <p style={{ fontSize: '0.86rem' }}>
-              All facial landmarks, photo journal entries, wellness logs, and injury settings live strictly inside this
-              browser. Export a portable JSON backup anytime.
-            </p>
-            <div className="row">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={exportBackup}>
-                <Download size={14} /> Export JSON backup
-              </button>
-              <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
-                <Upload size={14} /> Import JSON backup
-                <input type="file" accept="application/json,.json" className="sr-only" onChange={handleImport} />
-              </label>
-            </div>
-            <hr className="divider" />
-            <div className="row">
-              <button type="button" className="btn btn-danger-soft btn-sm" onClick={wipePhotosOnly} disabled={photos.length === 0}>
-                <Trash2 size={14} /> Delete all local photos ({photos.length})
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger-soft btn-sm"
-                onClick={() => {
-                  if (window.confirm('Wipe all local Stillform preferences, streaks, photos, and offline packs?')) {
-                    wipeAllLocalData();
-                  }
-                }}
-              >
-                Wipe all local data
-              </button>
-            </div>
-          </section>
+            </section>
+
+            <section className="surface surface-pad stack-md">
+              <div className="row">
+                <Lock size={20} color="var(--sage)" aria-hidden="true" />
+                <h2>Privacy ledger &amp; data control</h2>
+              </div>
+              <div className="grid-2" style={{ gap: 10 }}>
+                <div className="surface-recessed" style={{ padding: 14 }}>
+                  <div className="stat-value tabular" style={{ color: 'var(--sage-ink)' }}>0 bytes</div>
+                  <div className="stat-label">Camera video uploaded to cloud</div>
+                </div>
+                <div className="surface-recessed" style={{ padding: 14 }}>
+                  <div className="stat-value tabular">{photos.length}</div>
+                  <div className="stat-label">Journal photos (IndexedDB only)</div>
+                </div>
+                <div className="surface-recessed" style={{ padding: 14 }}>
+                  <div className="stat-value tabular">{user.customWorkouts.length}</div>
+                  <div className="stat-label">Custom workouts (local only)</div>
+                </div>
+                <div className="surface-recessed" style={{ padding: 14 }}>
+                  <div className="stat-value tabular">{user.scanHistory.length}</div>
+                  <div className="stat-label">Archived scans (local only)</div>
+                </div>
+              </div>
+              <p style={{ fontSize: '0.86rem' }}>
+                All facial landmarks, photo journal entries, wellness logs, custom workouts, and injury settings live strictly inside this
+                browser. Export a portable JSON backup anytime.
+              </p>
+              <div className="row">
+                <button type="button" className="btn btn-secondary btn-sm" onClick={exportBackup}>
+                  <Download size={14} aria-hidden="true" /> Export JSON backup
+                </button>
+                <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                  <Upload size={14} aria-hidden="true" /> Import JSON backup
+                  <input type="file" accept="application/json,.json" className="sr-only" onChange={handleImport} />
+                </label>
+              </div>
+              <hr className="divider" />
+              <div className="row">
+                <button type="button" className="btn btn-danger-soft btn-sm" onClick={wipePhotosOnly} disabled={photos.length === 0}>
+                  <Trash2 size={14} aria-hidden="true" />{` Delete all local photos (${photos.length})`}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger-soft btn-sm"
+                  onClick={() => {
+                    if (window.confirm('Wipe all local Stillform preferences, streaks, photos, and offline packs?')) {
+                      wipeAllLocalData();
+                    }
+                  }}
+                >
+                  Wipe all local data
+                </button>
+              </div>
+            </section>
+          </div>
         </div>
       )}
 

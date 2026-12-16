@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { VisualGuideKey } from '../types/domain';
 
 type Props = {
@@ -12,26 +13,93 @@ type Props = {
  * or low-impact body posture cues.
  */
 export function MovementGuideSvg({ guide, side = 'center', label }: Props) {
+  const uid = useId().replace(/:/g, '');
   const isFace = guide.startsWith('face_');
   const clay = '#E29278';
   const sage = '#9DC2A6';
-  const line = 'rgba(244, 239, 232, 0.78)';
+  const line = 'rgba(244, 239, 232, 0.8)';
   const soft = 'rgba(244, 239, 232, 0.24)';
+  const haloOuter = 'rgba(244, 239, 232, 0.09)';
+  const haloInner = guide === 'face_breath' ? 'rgba(157, 194, 166, 0.18)' : 'rgba(157, 194, 166, 0.11)';
+
+  const renderSideAnchors = (cy: number) => {
+    if (side === 'center') return null;
+    const leftActive = side === 'left';
+    const rightActive = side === 'right';
+    return (
+      <g aria-hidden="true">
+        <circle
+          cx="28"
+          cy={cy}
+          r="12"
+          fill={leftActive ? 'rgba(226, 146, 120, 0.22)' : 'rgba(244, 239, 232, 0.04)'}
+          stroke={leftActive ? 'rgba(226, 146, 120, 0.72)' : 'rgba(244, 239, 232, 0.14)'}
+          strokeWidth="1.2"
+        />
+        <text
+          x="28"
+          y={cy + 3.5}
+          textAnchor="middle"
+          fill={leftActive ? '#F4EFE8' : 'rgba(244, 239, 232, 0.34)'}
+          fontSize="10"
+          fontWeight={leftActive ? '600' : '500'}
+          fontFamily="Plus Jakarta Sans, sans-serif"
+          letterSpacing="0.06em"
+        >
+          L
+        </text>
+        <circle
+          cx="252"
+          cy={cy}
+          r="12"
+          fill={rightActive ? 'rgba(226, 146, 120, 0.22)' : 'rgba(244, 239, 232, 0.04)'}
+          stroke={rightActive ? 'rgba(226, 146, 120, 0.72)' : 'rgba(244, 239, 232, 0.14)'}
+          strokeWidth="1.2"
+        />
+        <text
+          x="252"
+          y={cy + 3.5}
+          textAnchor="middle"
+          fill={rightActive ? '#F4EFE8' : 'rgba(244, 239, 232, 0.34)'}
+          fontSize="10"
+          fontWeight={rightActive ? '600' : '500'}
+          fontFamily="Plus Jakarta Sans, sans-serif"
+          letterSpacing="0.06em"
+        >
+          R
+        </text>
+      </g>
+    );
+  };
 
   if (guide === 'face_tongue') {
+    const arrowClayId = `${uid}-arrow-clay`;
+    const haloGradId = `${uid}-tongue-halo`;
     return (
       <svg className="guide-svg" viewBox="0 0 280 260" fill="none" role="img" aria-label={label ?? 'Tongue posture palate guide'}>
         <defs>
-          <marker id="sf-arrow-clay" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <radialGradient id={haloGradId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={sage} stopOpacity="0.12" />
+            <stop offset="70%" stopColor={clay} stopOpacity="0.03" />
+            <stop offset="100%" stopColor={clay} stopOpacity="0" />
+          </radialGradient>
+          <marker id={arrowClayId} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 1 1 L 8 5 L 1 9" stroke={clay} strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </marker>
         </defs>
+        {/* Subtle concentric breathing halo */}
+        <g className="guide-halo" aria-hidden="true">
+          <circle cx="138" cy="130" r="98" fill={`url(#${haloGradId})`} />
+          <circle cx="138" cy="130" r="96" stroke={haloOuter} strokeWidth="1" />
+          <circle cx="138" cy="130" r="78" stroke={haloInner} strokeWidth="1" strokeDasharray="3 5" />
+        </g>
         {/* Minimalist side-profile head cutaway */}
         <path
           d="M110 28 C168 28 202 68 202 122 C202 150 186 176 172 198 L172 232 M110 28 C88 46 84 82 70 112 C62 126 78 134 86 138 C82 148 80 158 88 164 C84 176 92 192 110 198 C124 202 132 214 134 232"
           stroke={line}
-          strokeWidth="2.2"
+          strokeWidth="2.1"
           strokeLinecap="round"
+          strokeLinejoin="round"
         />
         {/* Hard & soft palate arch */}
         <path d="M92 146 C112 136 140 138 158 156" stroke={sage} strokeWidth="3" strokeLinecap="round" />
@@ -43,8 +111,8 @@ export function MovementGuideSvg({ guide, side = 'center', label }: Props) {
         {/* Tongue body floating softly against palate */}
         <path d="M98 151 C116 145 140 148 152 166 C140 176 112 176 98 164 Z" fill={clay} opacity="0.28" stroke={clay} strokeWidth="2" />
         {/* Gentle upward suction arrows */}
-        <path d="M114 170 L114 152" stroke={clay} strokeWidth="2" className="guide-arrow" markerEnd="url(#sf-arrow-clay)" />
-        <path d="M134 172 L134 156" stroke={clay} strokeWidth="2" className="guide-arrow" markerEnd="url(#sf-arrow-clay)" />
+        <path d="M114 170 L114 152" stroke={clay} strokeWidth="2" className="guide-arrow" markerEnd={`url(#${arrowClayId})`} />
+        <path d="M134 172 L134 156" stroke={clay} strokeWidth="2" className="guide-arrow" markerEnd={`url(#${arrowClayId})`} />
         {/* Nasal airflow arrow */}
         <path d="M56 126 C76 122 102 114 128 118" stroke={sage} strokeWidth="1.8" strokeDasharray="4 4" className="guide-arrow" />
         <text x="104" y="128" fill="#CFE2D4" fontSize="10" fontFamily="Plus Jakarta Sans, sans-serif">N-spot · behind teeth</text>
@@ -57,9 +125,15 @@ export function MovementGuideSvg({ guide, side = 'center', label }: Props) {
   if (isFace) {
     const showLeft = side === 'center' || side === 'left';
     const showRight = side === 'center' || side === 'right';
+    const faceHaloId = `${uid}-face-halo`;
     return (
       <svg className="guide-svg" viewBox="0 0 280 280" fill="none" role="img" aria-label={label ?? 'Facial exercise directional guide'}>
         <defs>
+          <radialGradient id={faceHaloId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={guide === 'face_breath' ? sage : clay} stopOpacity={guide === 'face_breath' ? '0.14' : '0.09'} />
+            <stop offset="68%" stopColor={sage} stopOpacity="0.03" />
+            <stop offset="100%" stopColor={sage} stopOpacity="0" />
+          </radialGradient>
           <marker id="sf-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 1 1 L 8 5 L 1 9" stroke={clay} strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </marker>
@@ -68,8 +142,17 @@ export function MovementGuideSvg({ guide, side = 'center', label }: Props) {
           </marker>
         </defs>
 
+        {/* Soft concentric breathing rings behind face contour */}
+        <g className="guide-halo" aria-hidden="true">
+          <circle cx="140" cy="128" r="108" fill={`url(#${faceHaloId})`} />
+          <circle cx="140" cy="128" r="106" stroke={haloOuter} strokeWidth="1" />
+          <circle cx="140" cy="128" r="88" stroke={haloInner} strokeWidth="1" strokeDasharray="3 5" />
+        </g>
+
+        {renderSideAnchors(132)}
+
         {/* Neck & collarbones */}
-        <path d="M114 202 L110 242 C96 248 76 254 58 262 M166 202 L170 242 C184 248 204 254 222 262" stroke={soft} strokeWidth="2" strokeLinecap="round" />
+        <path d="M114 202 L110 242 C96 248 76 254 58 262 M166 202 L170 242 C184 248 204 254 222 262" stroke={soft} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M98 248 C118 242 132 246 140 250 C148 246 162 242 182 248" stroke={soft} strokeWidth="1.5" strokeLinecap="round" />
 
         {/* Ears */}
@@ -80,14 +163,16 @@ export function MovementGuideSvg({ guide, side = 'center', label }: Props) {
           d="M140 30 C98 30 78 66 78 114 C78 158 104 202 140 210 C176 202 202 158 202 114 C202 66 182 30 140 30 Z"
           stroke={line}
           strokeWidth="2.1"
+          strokeLinejoin="round"
         />
 
-        {/* Calm resting brows, eyes, nose, lips */}
+        {/* Delicate vertical midline & resting features */}
+        <line x1="140" y1="42" x2="140" y2="54" stroke="rgba(244, 239, 232, 0.14)" strokeWidth="1" strokeLinecap="round" />
         <path d="M98 98 C108 92 120 93 128 97 M182 98 C172 92 160 93 152 97" stroke={line} strokeWidth="1.7" strokeLinecap="round" />
-        <path d="M101 114 C109 109 119 109 127 114 C119 118 109 118 101 114 Z" stroke={soft} strokeWidth="1.5" />
-        <path d="M153 114 C161 109 171 109 179 114 C171 118 161 118 153 114 Z" stroke={soft} strokeWidth="1.5" />
+        <path d="M101 114 C109 109 119 109 127 114 C119 118 109 118 101 114 Z" stroke={soft} strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M153 114 C161 109 171 109 179 114 C171 118 161 118 153 114 Z" stroke={soft} strokeWidth="1.5" strokeLinejoin="round" />
         <path d="M140 112 L137 140 C138 144 142 144 143 140" stroke={soft} strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M122 168 C131 163 136 166 140 166 C144 166 149 163 158 168 C149 175 131 175 122 168 Z" stroke={soft} strokeWidth="1.5" />
+        <path d="M122 168 C131 163 136 166 140 166 C144 166 149 163 158 168 C149 175 131 175 122 168 Z" stroke={soft} strokeWidth="1.5" strokeLinejoin="round" />
 
         {/* Zone-specific animated vectors */}
         {guide === 'face_jawline' && (
@@ -203,13 +288,25 @@ export function MovementGuideSvg({ guide, side = 'center', label }: Props) {
   }
 
   // Minimalist body posture diagrams
+  const bodyHaloId = `${uid}-body-halo`;
   return (
     <svg className="guide-svg" viewBox="0 0 280 220" fill="none" role="img" aria-label={label ?? 'Movement posture guide'}>
       <defs>
+        <radialGradient id={bodyHaloId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={sage} stopOpacity="0.1" />
+          <stop offset="72%" stopColor={clay} stopOpacity="0.025" />
+          <stop offset="100%" stopColor={clay} stopOpacity="0" />
+        </radialGradient>
         <marker id="sf-barr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 1 1 L 8 5 L 1 9" stroke={clay} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </marker>
       </defs>
+      {/* Subtle ambient halo behind posture silhouette */}
+      <g className="guide-halo" aria-hidden="true">
+        <circle cx="140" cy="112" r="84" fill={`url(#${bodyHaloId})`} />
+        <circle cx="140" cy="112" r="82" stroke={haloOuter} strokeWidth="1" />
+      </g>
+      {renderSideAnchors(108)}
       {/* Horizon line */}
       <line x1="28" y1="176" x2="252" y2="176" stroke={soft} strokeWidth="2" strokeLinecap="round" />
 

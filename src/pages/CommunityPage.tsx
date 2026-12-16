@@ -14,7 +14,7 @@ import {
 import { useState } from 'react';
 import { COACH_PROFILES, COMMUNITY_GROUPS, LIVE_SESSIONS } from '../data/community';
 import { generateSequence } from '../engine/sequenceEngine';
-import { useApp } from '../state/AppContext';
+import { useApp } from '../state/useApp';
 import type { LiveSession } from '../types/domain';
 
 export function CommunityPage() {

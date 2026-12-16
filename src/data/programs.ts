@@ -13,7 +13,7 @@ export const PROGRAM_TRACKS: ProgramTrack[] = [
     primaryBoost: 'eyes',
     secondaryBoost: 'lymphatic',
     level: 'gentle',
-    image: MEDIA.hubFacial,
+    image: MEDIA.eyeRitual,
     inspiredBy: 'Concern bootcamp',
     description:
       'A gentle two-week ritual pairing feather-light ring-finger drainage with brow-anchored eyelid lifts and restorative palming for tired, puffy eyes.',
@@ -37,7 +37,7 @@ export const PROGRAM_TRACKS: ProgramTrack[] = [
     primaryBoost: 'forehead',
     secondaryBoost: 'evening_calm',
     level: 'beginner',
-    image: MEDIA.heroSculpt,
+    image: MEDIA.foreheadCalm,
     inspiredBy: 'Targeted multi-week track',
     description:
       'Retrain overactive frontalis and corrugator habits with warm outward ironing sweeps, occipital scalp mobility, and optional on-device brow-furrow alerts.',
@@ -206,7 +206,7 @@ export const PROGRAM_TRACKS: ProgramTrack[] = [
     primaryBoost: 'evening_calm',
     secondaryBoost: 'lower_back',
     level: 'gentle',
-    image: MEDIA.hubYoga,
+    image: MEDIA.eveningBed,
     inspiredBy: 'Recovery & somatic track',
     description:
       'Designed for recovery days, fatigue, or stroke/injury rehabilitation alongside clinician guidance. Focuses on breath, active-assisted range, somatic tapping, and calming body scans.',
@@ -231,7 +231,7 @@ export const PROGRAM_TRACKS: ProgramTrack[] = [
     primaryBoost: 'balance',
     secondaryBoost: 'evening_calm',
     level: 'gentle',
-    image: MEDIA.hubYoga,
+    image: MEDIA.taichiFlow,
     inspiredBy: 'Tai Chi walking module',
     description:
       'Learn timeless slow-motion Tai Chi transitions—Weight Shifts, Cloud Hands, Cat-Step Heel Walks, and Brush Knee—in just a few feet of living-room space.',

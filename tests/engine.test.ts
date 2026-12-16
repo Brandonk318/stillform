@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ALL_EXERCISES, BODY_EXERCISES, EXERCISE_MAP, FACIAL_EXERCISES } from '../src/data/exercises';
 import { MUSCLE_MAP, MUSCLES_57, TOTAL_FACIAL_MUSCLE_COUNT } from '../src/data/muscles57';
 import { checkExerciseSafety, findBestSubstitutes } from '../src/engine/safety';
 import {
+  buildAdaptiveDailyRoutine,
+  buildProgramDayRoutine,
   buildRoutineFromIds,
   countUniqueConfigurations,
   generateSequence,
@@ -10,7 +12,7 @@ import {
 } from '../src/engine/sequenceEngine';
 import { cancelBilling, pauseBilling, resumeBilling, switchBillingPlan } from '../src/services/adapters';
 import { computeUpdatedStreak } from '../src/services/format';
-import type { BillingState, ContraindicationId } from '../src/types/domain';
+import type { BillingState, ContraindicationId, DailyCheckIn, UserState } from '../src/types/domain';
 
 describe('Catalog & 57-Muscle Integrity', () => {
   it('contains exactly 57 individual facial and neck muscles', () => {
@@ -128,6 +130,73 @@ describe('Algorithmic Sequence Generator & Pose Swaps', () => {
     expect(updated[0].exercise.id).toBe('fx_neck_clavicle_pump');
     expect(updated[1].exercise.id).toBe(subs[0].id);
     expect(updated[updated.length - 1].exercise.id).toBe('fx_full_lymph_flush');
+  });
+
+  it('generates 100% unique routine IDs and varied sequences across every bootcamp day (no hash overflow)', () => {
+    const userPrefs: Pick<UserState, 'contraindications' | 'hiddenExerciseIds' | 'recentExerciseIds' | 'defaultDifficulty' | 'defaultRestSec'> = {
+      contraindications: [],
+      hiddenExerciseIds: [],
+      recentExerciseIds: [],
+      defaultDifficulty: 'standard',
+      defaultRestSec: 8,
+    };
+
+    const eyeIds = new Set<string>();
+    const eyeSignatures = new Set<string>();
+    for (let day = 1; day <= 15; day++) {
+      const rt = buildProgramDayRoutine('prog_eye_lift_15', day, userPrefs);
+      expect(rt).not.toBeNull();
+      if (!rt) continue;
+      expect(rt.id).toBe(`rt_prog_eye_lift_15_d${day}`);
+      eyeIds.add(rt.id);
+      eyeSignatures.add(rt.steps.map((s) => s.exercise.id).join(','));
+    }
+    expect(eyeIds.size).toBe(15);
+    expect(eyeSignatures.size).toBeGreaterThanOrEqual(10);
+
+    const fullFaceIds = new Set<string>();
+    const fullFaceSignatures = new Set<string>();
+    for (let day = 1; day <= 42; day++) {
+      const rt = buildProgramDayRoutine('prog_full_face_42', day, userPrefs);
+      expect(rt).not.toBeNull();
+      if (!rt) continue;
+      expect(rt.id).toBe(`rt_prog_full_face_42_d${day}`);
+      fullFaceIds.add(rt.id);
+      fullFaceSignatures.add(rt.steps.map((s) => s.exercise.id).join(','));
+    }
+    expect(fullFaceIds.size).toBe(42);
+    expect(fullFaceSignatures.size).toBeGreaterThanOrEqual(25);
+  });
+
+  it('varies adaptive daily routines across energy and mood check-in combinations', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 11, 16, 14, 0, 0));
+      const user = {
+        contraindications: [],
+        hiddenExerciseIds: [],
+        recentExerciseIds: [],
+        defaultDifficulty: 'standard',
+        defaultRestSec: 8,
+        dailyGoalMin: 12,
+        focusGoals: ['jawline'],
+        latestScan: null,
+      } as unknown as UserState;
+
+      const combos: DailyCheckIn[] = [
+        { date: '2026-12-16', energy: 'low', mood: 'tired', timeAvailableMin: 12 },
+        { date: '2026-12-16', energy: 'steady', mood: 'tense', timeAvailableMin: 12 },
+        { date: '2026-12-16', energy: 'steady', mood: 'calm', timeAvailableMin: 12 },
+        { date: '2026-12-16', energy: 'energized', mood: 'calm', timeAvailableMin: 12 },
+      ];
+      const results = combos.map((c) => buildAdaptiveDailyRoutine(user, c));
+      const signatures = new Set(results.map((r) => `${r.style}:${r.steps.map((s) => s.exercise.id).join(',')}`));
+      expect(results[0].style).toBe('bed_winddown');
+      expect(results[1].title.toLowerCase()).toContain('tension');
+      expect(signatures.size).toBe(4);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

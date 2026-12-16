@@ -47,19 +47,20 @@
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: var(--tap-min);
-  padding: 0 15px;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
   border-radius: var(--radius-pill);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 500;
   color: var(--ink-secondary);
+  white-space: nowrap;
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
@@ -76,7 +77,52 @@
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.maker-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.maker-nav-btn:hover {
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-surface));
+}
+
+.maker-nav-btn.active {
+  background: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.icon-btn.mobile-only-btn {
+  display: none;
+}
+
+.global-offline-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.global-offline-bar-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 220ms var(--ease-out);
 }
 
 .safety-status-btn {
@@ -245,20 +291,49 @@
   }
 }
 
-@media (max-width: 760px) {
-  .desktop-nav {
-    display: none;
+@media (max-width: 1080px) {
+  .nav-btn {
+    padding: 0 9px;
+    font-size: 0.84rem;
   }
   .safety-status-text {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .desktop-nav {
     display: none;
   }
   .mobile-nav {
     display: flex;
   }
+  .icon-btn.mobile-only-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 760px) {
   .grid-2,
   .grid-3,
   .grid-4 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .maker-nav-label,
+  .hide-xs {
+    display: none;
+  }
+  .maker-nav-btn {
+    padding: 0;
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+  .brand-mark span {
+    font-size: 1.18rem;
   }
 }
 

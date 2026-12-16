@@ -6,14 +6,15 @@ import './styles/layout.css';
 import './styles/components.css';
 import './styles/player.css';
 import './styles/pages.css';
+import './styles/maker.css';
+import './styles/archive.css';
 import App from './App.tsx';
+import { offlineManager } from './services/offlineManager.ts';
 import { AppProvider } from './state/AppContext.tsx';
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
-  });
-}
+window.addEventListener('load', () => {
+  offlineManager.registerServiceWorker().catch(() => undefined);
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

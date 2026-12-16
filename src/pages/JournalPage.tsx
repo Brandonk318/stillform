@@ -14,7 +14,7 @@ import {
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { parseWearableJsonImport } from '../services/adapters';
 import { formatShortDate } from '../services/format';
-import { useApp } from '../state/AppContext';
+import { useApp } from '../state/useApp';
 import type { PhotoJournalEntry, WearableSource } from '../types/domain';
 
 export function JournalPage() {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { MODALITY_LABELS } from '../data/exercises';
 import { checkExerciseSafety } from '../engine/safety';
 import { expandExerciseToSteps } from '../engine/sequenceEngine';
-import { useApp } from '../state/AppContext';
+import { useApp } from '../state/useApp';
 import type { DifficultyLevel, Exercise, Routine } from '../types/domain';
 import { MovementGuideSvg } from './MovementGuideSvg';
 

@@ -1,48 +1,101 @@
 import {
+  Archive,
   BookOpen,
   Compass,
+  Download,
   Moon,
+  PenTool,
+  RefreshCw,
   ScanFace,
   Settings,
   ShieldCheck,
   Sun,
   Users,
+  WifiOff,
+  X,
 } from 'lucide-react';
+import { lazy, Suspense, useState, type ComponentType } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { OnboardingModal } from './components/OnboardingModal';
 import { SessionPlayer } from './components/SessionPlayer';
-import { CommunityPage } from './pages/CommunityPage';
-import { JournalPage } from './pages/JournalPage';
-import { MirrorPage } from './pages/MirrorPage';
-import { PracticePage } from './pages/PracticePage';
-import { SettingsPage } from './pages/SettingsPage';
 import { TodayPage } from './pages/TodayPage';
-import { useApp } from './state/AppContext';
+import { useApp } from './state/useApp';
 import type { NavTab } from './types/domain';
 
-const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Sun }[] = [
+function lazyWithRetry<T extends ComponentType<object>>(loader: () => Promise<{ default: T }>) {
+  return lazy(async () => {
+    try {
+      return await loader();
+    } catch {
+      await new Promise((r) => window.setTimeout(r, 250));
+      return await loader();
+    }
+  });
+}
+
+const PracticePage = lazyWithRetry(() => import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })));
+const WorkoutMakerPage = lazyWithRetry(() => import('./pages/WorkoutMakerPage').then((m) => ({ default: m.WorkoutMakerPage })));
+const ArchivePage = lazyWithRetry(() => import('./pages/ArchivePage').then((m) => ({ default: m.ArchivePage })));
+const MirrorPage = lazyWithRetry(() => import('./pages/MirrorPage').then((m) => ({ default: m.MirrorPage })));
+const JournalPage = lazyWithRetry(() => import('./pages/JournalPage').then((m) => ({ default: m.JournalPage })));
+const CommunityPage = lazyWithRetry(() => import('./pages/CommunityPage').then((m) => ({ default: m.CommunityPage })));
+const SettingsPage = lazyWithRetry(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+
+const DESKTOP_NAV_ITEMS: { id: NavTab; label: string; icon: typeof Sun }[] = [
   { id: 'today', label: 'Today', icon: Sun },
   { id: 'practice', label: 'Practice', icon: Compass },
+  { id: 'archive', label: 'Archive', icon: Archive },
   { id: 'mirror', label: 'Mirror AI', icon: ScanFace },
   { id: 'journal', label: 'Journal', icon: BookOpen },
   { id: 'community', label: 'Community', icon: Users },
 ];
+
+const MOBILE_NAV_ITEMS: { id: NavTab; label: string; icon: typeof Sun }[] = [
+  { id: 'today', label: 'Today', icon: Sun },
+  { id: 'practice', label: 'Practice', icon: Compass },
+  { id: 'archive', label: 'Archive', icon: Archive },
+  { id: 'mirror', label: 'Mirror', icon: ScanFace },
+  { id: 'journal', label: 'Journal', icon: BookOpen },
+];
+
+function RouteFallback() {
+  return (
+    <div className="page-loader" role="status" aria-live="polite">
+      <div className="page-loader-dot" aria-hidden="true" />
+      <span>Preparing studio…</span>
+    </div>
+  );
+}
 
 export default function App() {
   const {
     user,
     activeTab,
     setActiveTab,
+    makerDraft,
+    openMakerNew,
     activeRoutine,
     activeRoutineEyesFree,
     closeRoutine,
+    offlineDiag,
+    offlineProgress,
+    installAppPrompt,
+    applyAppUpdate,
     updateAccessibility,
     toast,
   } = useApp();
+
+  const [dismissedUpdate, setDismissedUpdate] = useState(false);
 
   const navigate = (tab: NavTab) => {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: user.accessibility.reducedMotion ? 'auto' : 'smooth' });
   };
+
+  const progressPct =
+    offlineProgress && offlineProgress.total > 0
+      ? Math.round((offlineProgress.completed / offlineProgress.total) * 100)
+      : 0;
 
   return (
     <div className="app-shell">
@@ -73,7 +126,7 @@ export default function App() {
           </button>
 
           <nav className="desktop-nav" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => {
+            {DESKTOP_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
                 <button
@@ -84,14 +137,48 @@ export default function App() {
                   aria-current={activeTab === item.id ? 'page' : undefined}
                   onClick={() => navigate(item.id)}
                 >
-                  <Icon size={16} aria-hidden="true" />
-                  {item.label}
+                  <Icon size={15} aria-hidden="true" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
           <div className="header-actions">
+            {!offlineDiag.online && (
+              <span className="offline-pill" role="status" title="Running offline from local storage & cache">
+                <WifiOff size={13} aria-hidden="true" />
+                <span className="hide-xs">Offline</span>
+              </span>
+            )}
+            {offlineDiag.canInstall && !offlineDiag.isStandalone && (
+              <button
+                id="header-install-btn"
+                type="button"
+                className="icon-btn"
+                aria-label="Install Stillform app"
+                title="Install Stillform app"
+                onClick={() => installAppPrompt()}
+              >
+                <Download size={18} />
+              </button>
+            )}
+            <button
+              id="nav-maker"
+              type="button"
+              className={`maker-nav-btn ${activeTab === 'maker' ? 'active' : ''}`}
+              aria-current={activeTab === 'maker' ? 'page' : undefined}
+              aria-label="Open Custom Workout Maker"
+              title="Custom Workout Maker"
+              onClick={() => {
+                if (activeTab === 'maker') return;
+                if (makerDraft) navigate('maker');
+                else openMakerNew();
+              }}
+            >
+              <PenTool size={15} aria-hidden="true" />
+              <span className="maker-nav-label">Maker</span>
+            </button>
             {user.contraindications.length > 0 && (
               <button
                 type="button"
@@ -100,13 +187,23 @@ export default function App() {
                 onClick={() => navigate('settings')}
               >
                 <ShieldCheck size={15} aria-hidden="true" />
-                <span className="safety-status-text">{user.contraindications.length} safety</span>
+                <span className="safety-status-text">{`${user.contraindications.length} safety`}</span>
               </button>
             )}
             <button
+              id="header-community-mobile"
+              type="button"
+              className={`icon-btn mobile-only-btn ${activeTab === 'community' ? 'active' : ''}`}
+              aria-label="Community, live classes, and coach"
+              aria-current={activeTab === 'community' ? 'page' : undefined}
+              onClick={() => navigate('community')}
+            >
+              <Users size={18} />
+            </button>
+            <button
               id="header-dim-toggle"
               type="button"
-              className={`icon-btn ${user.accessibility.bedtimeDim ? 'active' : ''}`}
+              className={`icon-btn hide-xs ${user.accessibility.bedtimeDim ? 'active' : ''}`}
               aria-label={user.accessibility.bedtimeDim ? 'Switch to warm daylight theme' : 'Switch to bedtime dim theme'}
               title={user.accessibility.bedtimeDim ? 'Daylight theme' : 'Bedtime dim theme'}
               onClick={() => updateAccessibility({ bedtimeDim: !user.accessibility.bedtimeDim })}
@@ -125,26 +222,55 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        {offlineProgress?.active && (
+          <div className="global-offline-bar" role="status" aria-live="polite">
+            <div className="global-offline-bar-fill" style={{ width: `${Math.max(8, progressPct)}%` }} />
+            <span className="sr-only">{`${offlineProgress.label} ${progressPct}%`}</span>
+          </div>
+        )}
       </header>
 
+      {offlineDiag.swState === 'update_available' && !dismissedUpdate && (
+        <div className="update-banner" role="status">
+          <div className="update-banner-inner">
+            <span>A refreshed version of Stillform is cached and ready.</span>
+            <div className="row">
+              <button type="button" className="btn btn-primary btn-sm" onClick={applyAppUpdate}>
+                <RefreshCw size={14} aria-hidden="true" /> Reload now
+              </button>
+              <button type="button" className="icon-btn" aria-label="Dismiss update notice" onClick={() => setDismissedUpdate(true)}>
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <main id="main-content" className="main-content">
-        {activeTab === 'today' && <TodayPage />}
-        {activeTab === 'practice' && <PracticePage />}
-        {activeTab === 'mirror' && <MirrorPage />}
-        {activeTab === 'journal' && <JournalPage />}
-        {activeTab === 'community' && <CommunityPage />}
-        {activeTab === 'settings' && <SettingsPage />}
+        <ErrorBoundary resetKey={activeTab} onGoHome={() => navigate('today')}>
+          <Suspense fallback={<RouteFallback />}>
+            {activeTab === 'today' && <TodayPage />}
+            {activeTab === 'practice' && <PracticePage />}
+            {activeTab === 'maker' && <WorkoutMakerPage key={makerDraft?.id ?? 'default-maker'} />}
+            {activeTab === 'archive' && <ArchivePage />}
+            {activeTab === 'mirror' && <MirrorPage />}
+            {activeTab === 'journal' && <JournalPage />}
+            {activeTab === 'community' && <CommunityPage />}
+            {activeTab === 'settings' && <SettingsPage />}
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       <footer className="site-footer">
         <div className="site-footer-inner">
           <span>Stillform · Privacy-first facial sculpting &amp; gentle movement · 0 bytes camera video uploaded</span>
-          <span>Local-first build · Not medical advice</span>
+          <span>Offline-capable PWA · Local-first · Not medical advice</span>
         </div>
       </footer>
 
       <nav className="mobile-nav" aria-label="Mobile navigation">
-        {NAV_ITEMS.map((item) => {
+        {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
             <button

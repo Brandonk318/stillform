@@ -90,9 +90,26 @@ type FaceLandmarkerLike = {
 };
 
 const MODEL_URLS = [
-  '/models/face_landmarker.task',
+  './models/face_landmarker.task',
   'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
 ];
+
+async function getCachedModelObjectUrl(): Promise<string | null> {
+  if (typeof window === 'undefined' || !('caches' in window)) return null;
+  try {
+    const cache = await window.caches.open('stillform-models-v1');
+    for (const u of MODEL_URLS) {
+      const match = await cache.match(u);
+      if (match) {
+        const blob = await match.blob();
+        return URL.createObjectURL(blob);
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 function dist(a: LandmarkPoint, b: LandmarkPoint): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -106,6 +123,7 @@ export class OnDeviceVisionEngine {
   private landmarker: FaceLandmarkerLike | null = null;
   private loadingPromise: Promise<boolean> | null = null;
   private sampleCanvas: HTMLCanvasElement | null = null;
+  private cachedBlobUrl: string | null = null;
   public readonly uploadedCameraBytes = 0;
 
   public async initLandmarker(): Promise<boolean> {
@@ -115,22 +133,28 @@ export class OnDeviceVisionEngine {
     this.loadingPromise = (async () => {
       try {
         const vision = await import('@mediapipe/tasks-vision');
-        const fileset = await vision.FilesetResolver.forVisionTasks('/mediapipe-wasm');
-        for (const modelUrl of MODEL_URLS) {
-          try {
-            const instance = await vision.FaceLandmarker.createFromOptions(fileset, {
-              baseOptions: {
-                modelAssetPath: modelUrl,
-                delegate: 'GPU',
-              },
-              runningMode: 'VIDEO',
-              numFaces: 1,
-              outputFaceBlendshapes: true,
-            });
-            this.landmarker = instance as unknown as FaceLandmarkerLike;
-            return true;
-          } catch {
-            // Try next model URL or CPU delegate
+        const fileset = await vision.FilesetResolver.forVisionTasks('./mediapipe-wasm');
+        const cachedUrl = await getCachedModelObjectUrl();
+        const candidates = cachedUrl ? [cachedUrl, ...MODEL_URLS] : MODEL_URLS;
+        if (cachedUrl) this.cachedBlobUrl = cachedUrl;
+
+        for (const modelUrl of candidates) {
+          for (const delegate of ['GPU', 'CPU'] as const) {
+            try {
+              const instance = await vision.FaceLandmarker.createFromOptions(fileset, {
+                baseOptions: {
+                  modelAssetPath: modelUrl,
+                  delegate,
+                },
+                runningMode: 'VIDEO',
+                numFaces: 1,
+                outputFaceBlendshapes: true,
+              });
+              this.landmarker = instance as unknown as FaceLandmarkerLike;
+              return true;
+            } catch {
+              // Try next delegate or model URL
+            }
           }
         }
         return false;
@@ -302,6 +326,10 @@ export class OnDeviceVisionEngine {
       this.landmarker?.close?.();
     } catch {
       // Ignore
+    }
+    if (this.cachedBlobUrl) {
+      URL.revokeObjectURL(this.cachedBlobUrl);
+      this.cachedBlobUrl = null;
     }
     this.landmarker = null;
     this.loadingPromise = null;

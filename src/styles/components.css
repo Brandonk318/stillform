@@ -510,24 +510,41 @@ html[data-contrast='high'] .segmented-btn.active {
   flex-shrink: 0;
 }
 
-/* Toast notification — top-centered so it never blocks bottom sliders or nav */
+/* Toast notification — bottom-right on desktop so it never covers hero/headers/stats */
 .toast {
   position: fixed;
-  top: calc(var(--header-h) + 12px);
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 22px;
+  right: 22px;
+  left: auto;
   z-index: 120;
-  padding: 11px 20px;
+  padding: 11px 18px;
   border-radius: var(--radius-pill);
   background: var(--ink-primary);
   color: var(--bg-surface);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 500;
   box-shadow: var(--shadow-md);
-  max-width: min(92vw, 480px);
-  text-align: center;
+  max-width: min(90vw, 420px);
+  text-align: left;
   pointer-events: none;
-  animation: fadeSlideUp var(--dur-fast) var(--ease-out);
+  animation: fadeIn var(--dur-fast) var(--ease-out);
+}
+
+body:has(.player-shell) .toast {
+  bottom: 94px;
+}
+
+@media (max-width: 760px) {
+  .toast {
+    left: 50%;
+    right: auto;
+    bottom: calc(var(--bottom-nav-h) + 12px);
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  body:has(.player-shell) .toast {
+    bottom: 96px;
+  }
 }
 
 .toast.sage {

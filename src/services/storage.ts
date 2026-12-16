@@ -154,7 +154,10 @@ export async function getOfflineRoutine(routineId: string): Promise<Routine | nu
   }
 }
 
-export async function saveOfflineRoutine(routine: Routine): Promise<OfflinePackMeta> {
+export async function saveOfflineRoutine(
+  routine: Routine,
+  source: OfflinePackMeta['source'] = 'daily',
+): Promise<OfflinePackMeta> {
   const serialized = JSON.stringify(routine);
   const meta: OfflinePackMeta = {
     routineId: routine.id,
@@ -163,6 +166,11 @@ export async function saveOfflineRoutine(routine: Routine): Promise<OfflinePackM
     stepCount: routine.steps.length,
     totalMinutes: routine.totalMinutes,
     approxKb: Math.max(1, Math.round(serialized.length / 1024)),
+    source,
+    hub: routine.hub,
+    programId: routine.programId,
+    programDay: routine.programDay,
+    customWorkoutId: routine.customWorkoutId,
   };
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
@@ -172,6 +180,39 @@ export async function saveOfflineRoutine(routine: Routine): Promise<OfflinePackM
     tx.onerror = () => reject(tx.error);
   });
   return meta;
+}
+
+export async function saveOfflineRoutinesBatch(
+  routines: Routine[],
+  source: OfflinePackMeta['source'] = 'bootcamp',
+): Promise<OfflinePackMeta[]> {
+  const db = await openDb();
+  const metas: OfflinePackMeta[] = [];
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_OFFLINE, 'readwrite');
+    const store = tx.objectStore(STORE_OFFLINE);
+    for (const routine of routines) {
+      const serialized = JSON.stringify(routine);
+      const meta: OfflinePackMeta = {
+        routineId: routine.id,
+        title: routine.title,
+        savedAt: new Date().toISOString(),
+        stepCount: routine.steps.length,
+        totalMinutes: routine.totalMinutes,
+        approxKb: Math.max(1, Math.round(serialized.length / 1024)),
+        source,
+        hub: routine.hub,
+        programId: routine.programId,
+        programDay: routine.programDay,
+        customWorkoutId: routine.customWorkoutId,
+      };
+      metas.push(meta);
+      store.put({ ...meta, routine });
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  return metas;
 }
 
 export async function deleteOfflineRoutine(routineId: string): Promise<void> {

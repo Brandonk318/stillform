@@ -418,7 +418,8 @@ export function buildProgramDayRoutine(
 ): Routine | null {
   const program = PROGRAM_TRACKS.find((p) => p.id === programId);
   if (!program) return null;
-  const seed = Array.from(programId).reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 17) + dayNumber * 997;
+  const baseHash = Array.from(programId).reduce((acc, ch) => (Math.imul(acc, 31) + ch.charCodeAt(0)) | 0, 17);
+  const seed = (baseHash + Math.imul(dayNumber, 2654435761)) >>> 0;
   const baseMin = parseInt(program.minutesPerDay, 10) || 10;
   // Gentle weekly progression without sudden spikes
   const week = Math.floor((dayNumber - 1) / 7);
@@ -432,7 +433,7 @@ export function buildProgramDayRoutine(
   const fullFaceBoosts: BoostId[] = ['jawline', 'cheeks', 'eyes', 'forehead', 'double_chin', 'nasolabial', 'lymphatic'];
   const primaryBoost = programId === 'prog_full_face_42' ? fullFaceBoosts[(dayNumber - 1) % fullFaceBoosts.length] : program.primaryBoost;
 
-  return generateSequence(
+  const built = generateSequence(
     {
       style,
       durationMin,
@@ -454,6 +455,7 @@ export function buildProgramDayRoutine(
       programDay: dayNumber,
     },
   );
+  return { ...built, id: `rt_${programId}_d${dayNumber}` };
 }
 
 export function buildAdaptiveDailyRoutine(user: UserState, checkIn: DailyCheckIn | null): Routine {
@@ -524,7 +526,7 @@ export function buildAdaptiveDailyRoutine(user: UserState, checkIn: DailyCheckIn
   }
 
   const todayKey = new Date().toISOString().slice(0, 10);
-  const seed = Array.from(todayKey + energy + mood + mins).reduce((a, c) => a * 33 + c.charCodeAt(0), 5381);
+  const seed = Array.from(todayKey + energy + mood + mins).reduce((a, c) => (Math.imul(a, 33) + c.charCodeAt(0)) | 0, 5381) >>> 0;
 
   return generateSequence(
     {

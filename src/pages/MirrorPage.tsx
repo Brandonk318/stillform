@@ -1,9 +1,10 @@
-import { MEDIA } from '../data/media';
 import {
   AlertTriangle,
+  ArrowRight,
   Camera,
   CameraOff,
   CheckCircle2,
+  Download,
   Lock,
   Play,
   ScanFace,
@@ -12,12 +13,13 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ExerciseDetailModal } from '../components/ExerciseDetailModal';
 import { FACIAL_EXERCISES } from '../data/exercises';
+import { MEDIA } from '../data/media';
 import { MUSCLES_57, TOTAL_FACIAL_MUSCLE_COUNT } from '../data/muscles57';
 import { PROGRAM_TRACKS } from '../data/programs';
 import { buildProgramDayRoutine, generateSequence } from '../engine/sequenceEngine';
 import { makeId } from '../services/format';
 import { createSimulatedMetrics, visionEngine, type VisionMetrics } from '../services/visionEngine';
-import { useApp } from '../state/AppContext';
+import { useApp } from '../state/useApp';
 import type { DiagnosticScanResult, Exercise, FacialZone, MuscleGroup } from '../types/domain';
 
 type ArZone = 'jawline' | 'double_chin' | 'cheeks' | 'nasolabial' | 'eyes' | 'forehead' | 'neck';
@@ -33,7 +35,7 @@ const AR_ZONES: { id: ArZone; label: string; cue: string }[] = [
 ];
 
 export function MirrorPage() {
-  const { user, saveDiagnosticScan, addPhotoEntry, startRoutine, setActiveTab, notify } = useApp();
+  const { user, offlineDiag, saveDiagnosticScan, addPhotoEntry, startRoutine, setActiveTab, setArchiveSection, notify } = useApp();
   const [subTab, setSubTab] = useState<'coach' | 'scan' | 'muscles'>('coach');
   const [arZone, setArZone] = useState<ArZone>('jawline');
   const [cameraActive, setCameraActive] = useState(false);
@@ -429,7 +431,43 @@ export function MirrorPage() {
                 Save aligned photo to Journal
               </button>
             </div>
-            {cameraMsg && <p style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>{cameraMsg}</p>}
+            {(cameraMsg || metrics.mode === 'camera_alignment') && (
+              <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                {cameraMsg && <p style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>{cameraMsg}</p>}
+                {metrics.mode === 'camera_alignment' && (
+                  <button
+                    type="button"
+                    className="btn btn-soft btn-sm"
+                    style={{ minHeight: 30, padding: '0 10px', fontSize: '0.78rem' }}
+                    onClick={() => {
+                      setArchiveSection('offline');
+                      setActiveTab('archive');
+                    }}
+                  >
+                    <Download size={13} aria-hidden="true" />
+                    Cache AI model for offline
+                  </button>
+                )}
+              </div>
+            )}
+            {!offlineDiag.modelCached && (
+              <div>
+                <button
+                  type="button"
+                  className="tag tag-sage"
+                  style={{ cursor: 'pointer', border: '1px solid var(--line)' }}
+                  title="Open Offline Vault to cache the on-device landmark model for offline use"
+                  onClick={() => {
+                    setArchiveSection('offline');
+                    setActiveTab('archive');
+                  }}
+                >
+                  <Lock size={12} aria-hidden="true" />
+                  100% local · Cache vision model in Offline Vault
+                  <ArrowRight size={12} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Right column: controls & readouts */}
@@ -640,7 +678,25 @@ export function MirrorPage() {
           </div>
 
           <aside className="surface surface-pad stack-md">
-            <p className="eyebrow">Latest local snapshot</p>
+            <div>
+              <p className="eyebrow">Latest local snapshot</p>
+              <div className="row-between" style={{ marginTop: 4, gap: 8 }}>
+                <span className="meta-line tabular" style={{ fontSize: '0.8rem' }}>
+                  {`${user.scanHistory.length} past ${user.scanHistory.length === 1 ? 'snapshot' : 'snapshots'} archived locally`}
+                </span>
+                <button
+                  type="button"
+                  className="btn-link"
+                  style={{ minHeight: 26, fontSize: '0.8rem' }}
+                  onClick={() => {
+                    setArchiveSection('saved');
+                    setActiveTab('archive');
+                  }}
+                >
+                  Open Archive <ArrowRight size={13} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
             {user.latestScan ? (
               <>
                 <div className="row">

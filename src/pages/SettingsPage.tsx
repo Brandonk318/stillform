@@ -4,10 +4,10 @@ import {
   Bell,
   CreditCard,
   Download,
+  ExternalLink,
   Lock,
   PauseCircle,
   Play,
-  RefreshCw,
   ShieldCheck,
   Trash2,
   Upload,
@@ -19,7 +19,7 @@ import { OfflinePanel } from '../components/OfflinePanel';
 import { CONTRAINDICATION_RULES } from '../data/contraindications';
 import { ALL_EXERCISES } from '../data/exercises';
 import { checkExerciseSafety } from '../engine/safety';
-import { BILLING_PLANS } from '../services/adapters';
+import { BILLING_CONFIG, BILLING_PLANS } from '../services/adapters';
 import { formatShortDate } from '../services/format';
 import { estimateStorageUsageKb, getOfflineRoutine } from '../services/storage';
 import { useApp } from '../state/useApp';
@@ -43,7 +43,6 @@ export function SettingsPage() {
     pausePlan,
     resumePlan,
     cancelPlan,
-    restoreReceipt,
     signInLocal,
     signOutLocal,
     importBackupJson,
@@ -58,6 +57,7 @@ export function SettingsPage() {
   const [nameInput, setNameInput] = useState(user.account.displayName === 'Guest' ? '' : user.account.displayName);
   const [emailInput, setEmailInput] = useState(user.account.email);
   const [pauseMonths, setPauseMonths] = useState<1 | 2 | 3>(1);
+  const [confirmWipe, setConfirmWipe] = useState(false);
 
   useEffect(() => {
     estimateStorageUsageKb().then(setStorageInfo).catch(() => undefined);
@@ -503,46 +503,65 @@ export function SettingsPage() {
                 <button type="button" className="btn btn-danger-soft btn-sm" onClick={wipePhotosOnly} disabled={photos.length === 0}>
                   <Trash2 size={14} aria-hidden="true" />{` Delete all local photos (${photos.length})`}
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-danger-soft btn-sm"
-                  onClick={() => {
-                    if (window.confirm('Wipe all local Stillform preferences, streaks, photos, and offline packs?')) {
-                      wipeAllLocalData();
-                    }
-                  }}
-                >
-                  Wipe all local data
-                </button>
+                {confirmWipe ? (
+                  <div className="row" style={{ gap: 8 }}>
+                    <button
+                      id="confirm-wipe-btn"
+                      type="button"
+                      className="btn btn-danger-soft btn-sm"
+                      onClick={() => {
+                        setConfirmWipe(false);
+                        wipeAllLocalData();
+                      }}
+                    >
+                      Confirm wipe all data
+                    </button>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setConfirmWipe(false)}>
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    id="wipe-all-btn"
+                    type="button"
+                    className="btn btn-danger-soft btn-sm"
+                    onClick={() => setConfirmWipe(true)}
+                  >
+                    Wipe all local data
+                  </button>
+                )}
               </div>
             </section>
           </div>
         </div>
       )}
 
-      {/* === ACCOUNT, CROSS-DEVICE SYNC & TRANSPARENT BILLING === */}
+      {/* === PROFILE, DEVICE BACKUP & TRANSPARENT MEMBERSHIP === */}
       {section === 'account' && (
         <div className="stack-lg">
           <div className="grid-2">
-            {/* Local Account & Sync Adapter */}
+            {/* Profile & Device Backup */}
             <section className="surface surface-pad stack-md">
               <div className="row-between">
                 <div className="row">
                   <UserCheck size={20} aria-hidden="true" />
-                  <h2>Account &amp; cross-device sync</h2>
+                  <h2>Profile &amp; device backup</h2>
                 </div>
-                <span className="tag">Local-only mode</span>
+                <span className="tag tag-sage">Stored on this device</span>
               </div>
 
               {user.account.signedIn ? (
                 <div className="stack-sm">
-                  <p>Signed in locally as <strong>{user.account.displayName}</strong> ({user.account.email || 'no email set'}).</p>
+                  <p>
+                    Signed in on this device as <strong>{user.account.displayName}</strong>
+                    {user.account.email ? ` (${user.account.email})` : ''}.
+                  </p>
                   <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                    Device ID: <code>{user.account.deviceId}</code> · Adapter ready for Firebase Auth / Supabase cloud sync
-                    without changing app storage contracts.
+                    Your profile, streaks, custom workouts, and journal entries stay privately in this browser. Export a
+                    JSON backup anytime before switching devices.
                   </p>
                   <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={signOutLocal}>
-                    Sign out locally
+                    Sign out
                   </button>
                 </div>
               ) : (
@@ -554,31 +573,32 @@ export function SettingsPage() {
                   }}
                 >
                   <p style={{ fontSize: '0.88rem' }}>
-                    Optional local profile (zero sign-in wall). When you later wire a cloud backend, your profile links
-                    streaks and receipts across iOS, Android, and web.
+                    Optional personal profile — no sign-in wall or account required. Add a name to personalize greetings
+                    and saved community notes. Everything stays on this device.
                   </p>
                   <input type="text" className="input" placeholder="Your first name" value={nameInput} onChange={(e) => setNameInput(e.target.value)} />
-                  <input type="email" className="input" placeholder="Email (optional, stored locally)" value={emailInput} onChange={(e) => setEmailInput(e.target.value)} />
+                  <input type="email" className="input" placeholder="Email (optional, kept on this device)" value={emailInput} onChange={(e) => setEmailInput(e.target.value)} />
                   <button type="submit" className="btn btn-dark btn-sm" style={{ alignSelf: 'flex-start' }}>
-                    Save local profile
+                    Save profile
                   </button>
                 </form>
               )}
 
               <hr className="divider" style={{ margin: '6px 0' }} />
               <div className="stack-sm">
-                <strong style={{ fontSize: '0.9rem' }}>Cross-platform receipt restore (zero lockouts)</strong>
+                <strong style={{ fontSize: '0.9rem' }}>Move your data to another device</strong>
                 <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                  Test restoring a purchase across reinstalls or devices (simulated local receipt; connect StoreKit /
-                  Play Billing / Stripe in production).
+                  Export a portable JSON backup of your preferences, workouts, streaks, and journal logs, or restore a
+                  previous backup file.
                 </p>
                 <div className="chip-row">
-                  <button type="button" className="btn btn-soft btn-sm" onClick={() => restoreReceipt('ios_app_store')}>
-                    <RefreshCw size={13} /> Restore App Store
+                  <button type="button" className="btn btn-soft btn-sm" onClick={exportBackup}>
+                    <Download size={13} aria-hidden="true" /> Export backup
                   </button>
-                  <button type="button" className="btn btn-soft btn-sm" onClick={() => restoreReceipt('google_play')}>
-                    <RefreshCw size={13} /> Restore Google Play
-                  </button>
+                  <label className="btn btn-soft btn-sm" style={{ cursor: 'pointer' }}>
+                    <Upload size={13} aria-hidden="true" /> Import backup
+                    <input type="file" accept="application/json,.json" className="sr-only" onChange={handleImport} />
+                  </label>
                 </div>
               </div>
             </section>
@@ -591,7 +611,9 @@ export function SettingsPage() {
                   <h2>Transparent membership</h2>
                 </div>
                 <span className={user.billing.status === 'active' ? 'tag tag-sage' : user.billing.status === 'paused' ? 'tag tag-amber' : 'tag'}>
-                  Status: {user.billing.status}
+                  {!BILLING_CONFIG.isStripeConfigured && user.billing.status === 'active'
+                    ? 'Early access'
+                    : `Status: ${user.billing.status}`}
                 </span>
               </div>
 
@@ -603,7 +625,11 @@ export function SettingsPage() {
                   </div>
                 </div>
                 {user.billing.renewalDate && user.billing.status === 'active' && (
-                  <p style={{ fontSize: '0.82rem', marginTop: 8 }}>Next renewal: {user.billing.renewalDate}</p>
+                  <p style={{ fontSize: '0.82rem', marginTop: 8 }}>
+                    {BILLING_CONFIG.isStripeConfigured
+                      ? `Next renewal: ${user.billing.renewalDate}`
+                      : `Early access active — no card on file and no automatic renewal.`}
+                  </p>
                 )}
                 {user.billing.status === 'paused' && user.billing.pausedUntil && (
                   <p style={{ fontSize: '0.82rem', marginTop: 8 }}>Paused until {user.billing.pausedUntil}. Streak and saved data stay intact.</p>
@@ -613,9 +639,31 @@ export function SettingsPage() {
                 )}
               </div>
 
-              <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-                Zero dark patterns, zero hidden email-to-cancel flows, zero real charges in this local build.
-              </p>
+              {BILLING_CONFIG.isStripeConfigured ? (
+                <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                  Payments and receipts are processed securely by Stripe. Pause or cancel anytime with zero hidden steps.
+                </p>
+              ) : (
+                <div className="callout sage" style={{ fontSize: '0.84rem' }}>
+                  <ShieldCheck size={17} aria-hidden="true" />
+                  <div>
+                    <strong>Early access — no charge today:</strong> Online Stripe checkout is being connected soon. In
+                    the meantime, all Full Studio tracks and features are open to explore with zero card required.
+                  </div>
+                </div>
+              )}
+
+              {BILLING_CONFIG.portalUrl && (
+                <a
+                  href={BILLING_CONFIG.portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary btn-sm"
+                  style={{ alignSelf: 'flex-start' }}
+                >
+                  Manage billing in Stripe <ExternalLink size={14} aria-hidden="true" />
+                </a>
+              )}
 
               {user.billing.status === 'active' && (
                 <div className="row">
@@ -647,7 +695,7 @@ export function SettingsPage() {
 
               {user.billing.receipts.length > 0 && (
                 <div style={{ overflowX: 'auto' }}>
-                  <table className="receipt-table" aria-label="Receipt ledger">
+                  <table className="receipt-table" aria-label="Membership history">
                     <thead>
                       <tr>
                         <th>Date</th>
@@ -662,7 +710,7 @@ export function SettingsPage() {
                           <td className="tabular">{r.date}</td>
                           <td>{r.description}</td>
                           <td className="tabular">${r.amountUsd.toFixed(2)}</td>
-                          <td>{r.status}</td>
+                          <td>{r.amountUsd === 0 && r.status === 'paid' ? 'Complimentary' : r.status}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -676,6 +724,19 @@ export function SettingsPage() {
           <div className="grid-3">
             {BILLING_PLANS.map((plan) => {
               const isCurrent = user.billing.planId === plan.id && user.billing.status !== 'canceled';
+              const checkoutUrl =
+                plan.id === 'studio_monthly'
+                  ? BILLING_CONFIG.monthlyCheckoutUrl
+                  : plan.id === 'studio_annual'
+                    ? BILLING_CONFIG.annualCheckoutUrl
+                    : '';
+              const buttonLabel = isCurrent
+                ? 'Active plan'
+                : plan.id === 'free'
+                  ? 'Switch to Free Forever'
+                  : checkoutUrl
+                    ? `Start ${plan.name}`
+                    : 'Unlock early access ($0 today)';
               return (
                 <article key={plan.id} className="surface surface-pad stack-md">
                   <div>
@@ -692,16 +753,29 @@ export function SettingsPage() {
                       <li key={f}>{f}</li>
                     ))}
                   </ul>
-                  <button
-                    id={`plan-select-${plan.id}`}
-                    type="button"
-                    className={`btn btn-sm ${isCurrent ? 'btn-soft' : 'btn-primary'}`}
-                    style={{ marginTop: 'auto' }}
-                    disabled={isCurrent}
-                    onClick={() => changePlan(plan.id)}
-                  >
-                    {isCurrent ? 'Active plan' : `Switch to ${plan.name} (sandbox)`}
-                  </button>
+                  {!isCurrent && checkoutUrl ? (
+                    <a
+                      id={`plan-select-${plan.id}`}
+                      href={checkoutUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-sm btn-primary"
+                      style={{ marginTop: 'auto' }}
+                    >
+                      {buttonLabel} <ExternalLink size={14} aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <button
+                      id={`plan-select-${plan.id}`}
+                      type="button"
+                      className={`btn btn-sm ${isCurrent ? 'btn-soft' : 'btn-primary'}`}
+                      style={{ marginTop: 'auto' }}
+                      disabled={isCurrent}
+                      onClick={() => changePlan(plan.id)}
+                    >
+                      {buttonLabel}
+                    </button>
+                  )}
                 </article>
               );
             })}

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { lazy, Suspense, useState, type ComponentType } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LegalModal } from './components/LegalModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { SessionPlayer } from './components/SessionPlayer';
 import { TodayPage } from './pages/TodayPage';
@@ -86,6 +87,7 @@ export default function App() {
   } = useApp();
 
   const [dismissedUpdate, setDismissedUpdate] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | null>(null);
 
   const navigate = (tab: NavTab) => {
     setActiveTab(tab);
@@ -264,8 +266,18 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="site-footer-inner">
-          <span>Stillform · Privacy-first facial sculpting &amp; gentle movement · 0 bytes camera video uploaded</span>
-          <span>Offline-capable PWA · Local-first · Not medical advice</span>
+          <span>Stillform · Privacy-first facial sculpting &amp; gentle movement · Zero camera video uploaded</span>
+          <div className="site-footer-links">
+            <button id="footer-privacy-btn" type="button" className="footer-link-btn" onClick={() => setLegalDoc('privacy')}>
+              Privacy Policy
+            </button>
+            <span aria-hidden="true">·</span>
+            <button id="footer-terms-btn" type="button" className="footer-link-btn" onClick={() => setLegalDoc('terms')}>
+              Terms &amp; Disclaimer
+            </button>
+            <span aria-hidden="true">·</span>
+            <span>Works offline · Not medical advice</span>
+          </div>
         </div>
       </footer>
 
@@ -288,6 +300,8 @@ export default function App() {
       </nav>
 
       {!user.onboardingDone && <OnboardingModal />}
+
+      {legalDoc && <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />}
 
       {activeRoutine && (
         <SessionPlayer

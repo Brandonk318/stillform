@@ -57,7 +57,7 @@ function mediaPipeAndPrecachePlugin(): Plugin {
         path.join(distDir, 'precache-manifest.json'),
         JSON.stringify(
           {
-            version: `v3-${Date.now().toString(36)}`,
+            version: `v4-${Date.now().toString(36)}`,
             generatedAt: new Date().toISOString(),
             coreBytes,
             assets: assets.sort(),

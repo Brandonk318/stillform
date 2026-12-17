@@ -19,29 +19,36 @@ Privacy-first guided facial sculpting, 57-muscle face yoga, bed Pilates, chair &
 - **Interactive Session Player & Eyes-Free Bed Mode** — Guided animated SVG directional vectors, optional local split mirror, clickable timeline segments, custom rest transition blocks, displayed & spoken per-move coaching notes, instant `Easier / Standard / Harder` switching, one-tap mid-workout pose swaps (preserving progress & streak), persisted feel & reflection notes on completion, *Save to Archive*, inline exit confirmation, finish-early option, and independent **Web Speech API** voice + offline **Web Audio API** ambient soundscapes with stereo-panned left/right chimes.
 - **Privacy-First Mirror AI Studio** — Uses `@mediapipe/tasks-vision` `FaceLandmarker` locally in the browser (WASM served via Vite plugin from `node_modules/@mediapipe/tasks-vision/wasm`, checking local `stillform-models-v1` Cache Storage first via blob URL with GPU/CPU delegate fallback, zero video uploaded). Displays exact active engine mode (`On-device landmarks live`, `Camera alignment (local)`, or `Studio preview (no camera)`). Includes AR Coach lifting overlays, micro-tension guard (brow-furrow & head-tilt alerts), neck ROM measurement, and a face-structure/lifestyle diagnostic scan.
 - **Journal & Holistic Tracking** — Standardized before/after photo comparison (overlay slider & side-by-side) stored strictly in `IndexedDB`, AM/PM skincare routine tracker with massage-slip indicators, hydration, sleep, non-restrictive meal notes, and a 28-day consistency heatmap.
-- **Offline-First PWA, Resilience & Accessibility** — Installable manifest with supersampled PNG/maskable/Apple touch icons and 4 app shortcuts, `stillform-shell-v3` Service Worker with update prompt, lazy route splitting with retry and a top-level `ErrorBoundary`, fast 3-step skippable onboarding (no email gate or hard paywall), AAA high-contrast mode, `16px / 18px / 20px` text scaling, 52px tap targets, reduced motion, bedtime warm dim theme, portable JSON backup export/import, and one-click pause/cancel subscription controls.
+- **Offline-First PWA, Legal & Accessibility** — Installable manifest with supersampled PNG/maskable/Apple touch icons and 4 app shortcuts, `stillform-shell-v4` Service Worker with update prompt, lazy route splitting with retry and a top-level `ErrorBoundary`, fast 3-step skippable onboarding (no email gate or hard paywall), in-app **Privacy Policy** and **Terms & Disclaimer** dialogs, AAA high-contrast mode, `16px / 18px / 20px` text scaling, 52px tap targets, reduced motion, bedtime warm dim theme, inline confirmations (no native `window.confirm` popups), portable JSON backup export/import, and one-click pause/cancel membership controls.
 
-## Local-Build Integration Boundaries
+## Hosting & Optional Integrations
 
-This repository ships as a fully working **local-first build** with zero required backend keys. The following external features are modeled cleanly via adapters (`src/services/adapters.ts`, `src/services/storage.ts`) and clearly labeled in the UI:
+This repository ships as a complete, self-contained **static PWA** with zero required backend keys. Optional integrations are cleanly scoped via `src/services/adapters.ts`, `src/services/storage.ts`, and `.env.example`:
 
-| Area | Current Local Behavior | Production Integration |
+| Area | Current Behavior | Optional Production Upgrade |
 | --- | --- | --- |
-| Auth & cross-device sync | Local profile (`localStorage`) + JSON export/import | Firebase Auth + Firestore, or Supabase |
-| Billing & receipt restore | Sandbox pause/resume/cancel & sample restore receipts | Stripe + Apple StoreKit / Google Play Billing |
-| Wearables (HealthKit / Google Fit / Garmin) | Real JSON snapshot import + simulated preview sync | Native mobile wrapper (Capacitor / React Native) |
-| Live two-way instructor classes | Schedule, RSVP, camera-off-by-default lobby + matching on-demand playback | WebRTC signaling/SFU (e.g., LiveKit / Daily) |
-| Community & 1-on-1 coaching | Local posts/replies & simulated local coach preview replies | Cloud database + messaging backend |
+| Auth & cross-device backup | Optional on-device profile (`localStorage`) + portable JSON export/import | Firebase Auth + Firestore, or Supabase |
+| Billing & Stripe Connect | Early-access mode ($0, no card required) with 1-click pause/resume/cancel; automatically links to hosted Stripe Checkout & Portal when `VITE_STRIPE_*` URLs are set | Set `VITE_STRIPE_CHECKOUT_MONTHLY_URL`, `VITE_STRIPE_CHECKOUT_ANNUAL_URL`, and `VITE_STRIPE_PORTAL_URL` (never place `sk_live_` secret keys in `VITE_*` variables) |
+| Wearables (HealthKit / Google Fit / Garmin) | Real JSON health-export import + optional sample preview reading | Native mobile wrapper (Capacitor / React Native) for background OS sync |
+| Studio classes | Guided schedule with saved reminders, camera-off-by-default lobby & instant matching interactive on-demand classes | WebRTC signaling/SFU (e.g., LiveKit / Daily) for live two-way video |
+| Community & 1-on-1 coaching | Featured showcase circles with private on-device notes + clearly labeled instant automated guide replies | Cloud database + instructor messaging backend |
 | On-device `face_landmarker.task` model | Checks optional `stillform-models-v1` Cache Storage first (downloadable in Offline Vault), then `/models/face_landmarker.task`, then Google Storage CDN; falls back to Camera Alignment Mode offline | Pre-download in Offline Vault or place `face_landmarker.task` in `public/models/` for 100% air-gapped landmark inference |
+
+## Deploying to GitHub Pages (Public HTTPS Link)
+
+1. Push `main` to a GitHub repository (public for free GitHub Pages).
+2. In GitHub, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+3. The included `.github/workflows/deploy-pages.yml` automatically runs `npm ci`, lint, tests, and `npm run build`, then publishes `dist/` over HTTPS (required for Service Worker offline caching and on-device Mirror AI camera access).
+4. *(Optional — Stripe Connect & support email)* Copy `.env.example` for local builds, or add `VITE_STRIPE_CHECKOUT_MONTHLY_URL`, `VITE_STRIPE_CHECKOUT_ANNUAL_URL`, `VITE_STRIPE_PORTAL_URL`, and `VITE_SUPPORT_EMAIL` under **Settings → Secrets and variables → Actions → Variables** and re-run the workflow.
 
 ## Development
 
 ```bash
 npm install
-npm run dev      # Start local dev server (http://localhost:5173)
+npm run dev      # Start local dev server
 npm test         # Run Vitest domain, safety, codec & archive unit tests (26 tests)
 npm run build    # Type-check (tsc -b), build dist/ & emit precache-manifest.json
-npm run preview  # Preview production build (http://localhost:4173)
+npm run preview  # Preview production build
 npm run lint     # Run oxlint
 ```
 

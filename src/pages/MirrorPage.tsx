@@ -226,7 +226,7 @@ export function MirrorPage() {
         recommendedProgramId,
         recommendedStyle: jawClench || brow > 45 ? 'head_to_toe' : 'facial_sculpt',
         summary:
-          `Based on your ${source === 'on_device_landmarks' ? 'on-device landmark snapshot' : 'lifestyle inputs & local preview'} ` +
+          `Based on your ${source === 'on_device_landmarks' ? 'on-device landmark snapshot' : 'lifestyle inputs'} ` +
           `(${skinType} skin, ${sleepAvg}h sleep, ${screenAvg}h screen time${jawClench ? ', jaw clenching noted' : ''}), ` +
           `we prioritized ${focusZones.map((z) => z.replace('_', ' ')).join(', ')} with ${skinType === 'dry' || skinType === 'sensitive' ? 'extra-gentle slip & lower pressure' : 'balanced glide and toning'}.`,
         realisticNote:
@@ -306,7 +306,7 @@ export function MirrorPage() {
               {cameraActive ? (
                 <video ref={videoRef} className="mirrored" playsInline muted autoPlay />
               ) : (
-                <img src={MEDIA.mirrorDemo} alt="Simulated front-facing portrait for AR Coach preview" className="mirror-bg" />
+                <img src={MEDIA.mirrorDemo} alt="Sample front-facing portrait for AR Coach preview" className="mirror-bg" />
               )}
 
               {/* Live SVG AR Coach Overlay */}
@@ -516,10 +516,10 @@ export function MirrorPage() {
                 <div>
                   <p className="eyebrow">Real-time form &amp; micro-tension guard</p>
                   <h2 style={{ marginTop: 4 }}>
-                    {metrics.mode === 'studio_preview' ? 'Preview telemetry' : 'Live local metrics'}
+                    {metrics.mode === 'studio_preview' ? 'Practice preview' : 'Live local metrics'}
                   </h2>
                 </div>
-                {metrics.mode === 'studio_preview' && <span className="tag">Simulated</span>}
+                {metrics.mode === 'studio_preview' && <span className="tag">Camera off · Preview</span>}
               </div>
 
               <div className="grid-2" style={{ gap: 12 }}>
@@ -550,14 +550,14 @@ export function MirrorPage() {
               {!cameraActive && (
                 <div className="stack-sm">
                   <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
-                    Test micro-tension alerts in preview mode:
+                    Preview how tension alerts look (camera off):
                   </span>
                   <div className="chip-row">
                     <button id="sim-brow-btn" type="button" className="chip" aria-pressed={simBrow} onClick={() => setSimBrow((v) => !v)}>
-                      <AlertTriangle size={14} /> Simulate brow furrow
+                      <AlertTriangle size={14} /> Preview brow alert
                     </button>
                     <button id="sim-tilt-btn" type="button" className="chip" aria-pressed={simTilt} onClick={() => setSimTilt((v) => !v)}>
-                      Simulate neck tilt
+                      Preview neck tilt
                     </button>
                   </div>
                 </div>

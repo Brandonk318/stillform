@@ -118,9 +118,9 @@ export function CommunityPage() {
           <div className="callout">
             <Info size={18} aria-hidden="true" />
             <div>
-              <strong>Local build note:</strong> Live two-way instructor video streams require a hosted WebRTC backend
-              (such as LiveKit). Below you can RSVP, preview the lobby with our camera-off-by-default two-way privacy
-              toggle, and launch the matching full interactive on-demand class immediately.
+              <strong>Guided studio sessions:</strong> Reserve upcoming scheduled times to keep them handy, or open any
+              class below to start the matching full-length, safety-adapted interactive on-demand session right away.
+              Your camera always stays off by default.
             </div>
           </div>
 
@@ -171,7 +171,7 @@ export function CommunityPage() {
                           setPreviewRoom(s);
                         }}
                       >
-                        {s.isLiveNow ? 'Enter lobby' : 'Preview class'}
+                        {s.isLiveNow ? 'Start class' : 'Preview class'}
                       </button>
                       <button
                         type="button"
@@ -179,7 +179,7 @@ export function CommunityPage() {
                         onClick={() => toggleRsvp(s.id)}
                       >
                         <CalendarCheck size={14} />
-                        {rsvped ? 'Reserved' : 'RSVP'}
+                        {rsvped ? 'Reserved' : 'Save reminder'}
                       </button>
                     </div>
                   </div>
@@ -194,9 +194,17 @@ export function CommunityPage() {
       {subTab === 'groups' && (
         <div className="split-asymmetric">
           <div className="stack-md">
+            <div className="callout">
+              <Info size={18} aria-hidden="true" />
+              <div>
+                <strong>Community showcase &amp; private notes:</strong> Browse featured member reflections below. Any
+                notes or replies you add are saved privately on this device while shared community circles roll out.
+              </div>
+            </div>
+
             <div className="surface surface-pad stack-md">
               <div>
-                <p className="eyebrow">{activeGroup.topic} · {activeGroup.memberCount.toLocaleString()} members (sample)</p>
+                <p className="eyebrow">{activeGroup.topic} · Practice circle</p>
                 <h2 style={{ marginTop: 4 }}>{activeGroup.name}</h2>
                 <p style={{ fontSize: '0.9rem', marginTop: 4 }}>{activeGroup.description}</p>
               </div>
@@ -211,14 +219,14 @@ export function CommunityPage() {
                 <textarea
                   id="community-post-input"
                   className="textarea"
-                  placeholder="Share a win, gentle modification, or question with this circle (saved locally in this build)…"
+                  placeholder="Write a win, gentle modification, or question for this circle (saved privately on this device)…"
                   value={postDraft}
                   onChange={(e) => setPostDraft(e.target.value)}
                 />
                 <div className="row-between">
-                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>Kind, science-grounded encouragement · stored locally</span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>Kind, science-grounded encouragement · saved on this device</span>
                   <button id="community-post-btn" type="submit" className="btn btn-primary btn-sm" disabled={!postDraft.trim()}>
-                    <Send size={14} /> Post note
+                    <Send size={14} /> Save note
                   </button>
                 </div>
               </form>
@@ -293,31 +301,34 @@ export function CommunityPage() {
                 onClick={() => setActiveGroupId(g.id)}
               >
                 <strong style={{ fontSize: '0.92rem' }}>{g.name}</strong>
-                <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>{g.topic} · {g.memberCount.toLocaleString()}</span>
+                <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>{g.topic}</span>
               </button>
             ))}
           </aside>
         </div>
       )}
 
-      {/* === OPTIONAL 1-ON-1 HUMAN COACH MESSAGING === */}
+      {/* === OPTIONAL 1-ON-1 COACH GUIDANCE === */}
       {subTab === 'coach' && (
         <div className="split-asymmetric">
           <div className="surface surface-pad stack-md">
             <div className="row-between">
               <div>
-                <p className="eyebrow">Optional 1-on-1 coaching</p>
+                <p className="eyebrow">Practice guidance</p>
                 <h2 style={{ marginTop: 4 }}>{activeCoach.name}</h2>
                 <p style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>{activeCoach.credentials}</p>
               </div>
-              <span className="tag tag-amber">Local preview inbox</span>
+              <span className="tag tag-sage">Instant guided tips</span>
             </div>
 
             <div className="chat-stream" aria-live="polite">
               {activeThread.map((msg) => (
                 <div key={msg.id} className={`chat-bubble ${msg.sender}`}>
                   <p>{msg.body}</p>
-                  <div className="chat-time">{msg.createdAt}</div>
+                  <div className="chat-time">
+                    {msg.createdAt}
+                    {msg.isLocalPreviewReply ? ' · Automated guide' : ''}
+                  </div>
                 </div>
               ))}
             </div>
@@ -365,7 +376,7 @@ export function CommunityPage() {
             <div className="switch-row">
               <div>
                 <strong>Share safety guardrails with coach</strong>
-                <span>Lets your coach see active injury tags ({user.contraindications.length} active) — photos remain private.</span>
+                <span>Includes your active injury tags ({user.contraindications.length} active) when messaging — photos stay private.</span>
               </div>
               <button
                 type="button"
@@ -380,7 +391,7 @@ export function CommunityPage() {
         </div>
       )}
 
-      {/* Live Class Preview Lobby Modal */}
+      {/* Class Preview Lobby Modal */}
       {previewRoom && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lobby-title" onClick={() => setPreviewRoom(null)}>
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
@@ -401,7 +412,7 @@ export function CommunityPage() {
                 <div className="switch-row">
                   <div>
                     <strong>Optional two-way camera form check</strong>
-                    <span>Off by default. In a live connected deployment, only the instructor sees your feed—never other students.</span>
+                    <span>Off by default. During hosted live broadcasts, only your instructor sees your feed—never other students.</span>
                   </div>
                   <button
                     type="button"
@@ -418,8 +429,8 @@ export function CommunityPage() {
                 {twoWayCamOptIn ? <Camera size={17} /> : <CameraOff size={17} />}
                 <div style={{ fontSize: '0.84rem' }}>
                   {twoWayCamOptIn
-                    ? 'Camera preference set to opt-in (instructor-only when connected to a live video server). Launching the full interactive on-demand version runs 100% locally right now.'
-                    : 'Your camera stays completely off. Launch the matching safety-adapted on-demand flow now or RSVP for the live slot.'}
+                    ? 'Camera preference saved as opt-in for future live broadcasts. Starting the matching interactive on-demand class runs 100% privately on your device right now.'
+                    : 'Your camera stays completely off. Start the matching safety-adapted on-demand flow now or save a reminder for the scheduled slot.'}
                 </div>
               </div>
 

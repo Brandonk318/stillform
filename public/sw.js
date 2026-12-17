@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'stillform-shell-v3';
-const RUNTIME_CACHE = 'stillform-runtime-v3';
+const SHELL_CACHE = 'stillform-shell-v4';
+const RUNTIME_CACHE = 'stillform-runtime-v4';
 const FONT_CACHE = 'stillform-fonts-v1';
 const MODEL_CACHE = 'stillform-models-v1';
 

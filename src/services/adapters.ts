@@ -6,6 +6,22 @@ import type {
 } from '../types/domain';
 import { addMonthsIso, makeId, todayIsoDate } from './format';
 
+function safeHttpsUrl(value: string | undefined): string {
+  const trimmed = (value ?? '').trim();
+  return /^https:\/\/\S+$/i.test(trimmed) ? trimmed : '';
+}
+
+export const BILLING_CONFIG = {
+  monthlyCheckoutUrl: safeHttpsUrl(import.meta.env.VITE_STRIPE_CHECKOUT_MONTHLY_URL),
+  annualCheckoutUrl: safeHttpsUrl(import.meta.env.VITE_STRIPE_CHECKOUT_ANNUAL_URL),
+  portalUrl: safeHttpsUrl(import.meta.env.VITE_STRIPE_PORTAL_URL),
+  get isStripeConfigured(): boolean {
+    return Boolean(this.monthlyCheckoutUrl || this.annualCheckoutUrl || this.portalUrl);
+  },
+};
+
+export const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL ?? '').trim();
+
 export const BILLING_PLANS: {
   id: BillingPlanId;
   name: string;
@@ -35,12 +51,12 @@ export const BILLING_PLANS: {
     priceLabel: '$9.99',
     cadence: 'per month · Pause or cancel in 1 click',
     amountUsd: 9.99,
-    summary: 'Every bootcamp, live studio schedule, and offline pack—with zero hidden silos.',
+    summary: 'Every bootcamp, guided studio class, and offline pack—with zero hidden cancellation hoops.',
     features: [
-      'All 700+ exercises & 1M+ sequence builder configurations',
+      'All 913 exercises & 1.6M+ sequence builder configurations',
       '6-Week Full-Face, 28-Day Wall Pilates & 21-Day Tai Chi tracks',
-      'Live & on-demand 3–60 min classes + 1-on-1 coach messaging',
-      'Unlimited offline routine downloads & cross-device receipt sync',
+      'Guided 3–60 min studio classes, Custom Workout Maker & Archive',
+      'Unlimited offline routine downloads & portable workout sharing',
     ],
   },
   {
@@ -54,7 +70,7 @@ export const BILLING_PLANS: {
       'Everything in Full Studio Monthly',
       'Save 42% compared to monthly billing',
       'One-click pause up to 3 months without losing streaks or data',
-      'Portable JSON backup & cross-platform receipt restore',
+      'Portable JSON backup & cross-device receipt support via Stripe',
     ],
   },
 ];
@@ -73,6 +89,7 @@ export function switchBillingPlan(current: BillingState, planId: BillingPlanId):
   }
   const plan = BILLING_PLANS.find((p) => p.id === planId)!;
   const renewalDate = addMonthsIso(planId === 'studio_annual' ? 12 : 1);
+  const isComplimentary = !BILLING_CONFIG.isStripeConfigured;
   return {
     ...current,
     planId,
@@ -86,8 +103,8 @@ export function switchBillingPlan(current: BillingState, planId: BillingPlanId):
         id: makeId('rcpt'),
         date: todayIsoDate(),
         platform: 'web_local',
-        description: `${plan.name} (local sandbox receipt)`,
-        amountUsd: plan.amountUsd,
+        description: isComplimentary ? `${plan.name} (early access — no charge)` : plan.name,
+        amountUsd: isComplimentary ? 0 : plan.amountUsd,
         status: 'paid',
       },
       ...current.receipts,
@@ -156,7 +173,7 @@ export function restoreSampleReceipt(current: BillingState, platform: 'ios_app_s
         id: makeId('rcpt'),
         date: todayIsoDate(),
         platform,
-        description: `Cross-platform receipt restore preview (${platform.replace(/_/g, ' ')})`,
+        description: `Membership restored (${platform.replace(/_/g, ' ')})`,
         amountUsd: 0,
         status: 'restored',
       },
@@ -203,16 +220,16 @@ export function parseWearableJsonImport(rawText: string, source: WearableSource)
 export function generateLocalCoachReply(coachName: string, userText: string): string {
   const lower = userText.toLowerCase();
   if (/jaw|tmj|clench|pop|click/.test(lower)) {
-    return `[Local preview reply · ${coachName}] Whenever your jaw clicks or feels tight, skip wide-open or resisted moves and lean on Warm Masseter Release, Temple-to-Jaw Vertical Sweep, and Resonant Hum. Keep lips closed and back teeth lightly apart.`;
+    return `Whenever your jaw clicks or feels tight, skip wide-open or resisted moves and lean on Warm Masseter Release, Temple-to-Jaw Vertical Sweep, and Resonant Hum. Keep lips closed and back teeth lightly apart.`;
   }
   if (/neck|pillow|headache|cervical|crunch/.test(lower)) {
-    return `[Local preview reply · ${coachName}] Make sure "Neck care" is toggled on in Safety & Settings—that hides all head-lifting bed crunches automatically. Rest the back of your head on a low pillow and try Supine Towel Chin-Support Hold.`;
+    return `Make sure "Neck care" is toggled on in Safety & Settings—that hides head-lifting bed crunches automatically. Rest the back of your head on a low pillow and try Supine Towel Chin-Support Hold.`;
   }
   if (/oil|slip|serum|skin|red/.test(lower)) {
-    return `[Local preview reply · ${coachName}] Any gentle non-comedogenic moisturizer or 2–3 drops of squalane/jojoba oil works well for slip. Pressure for lymphatic gliding should feel barely heavier than a coin resting on skin.`;
+    return `Any gentle non-comedogenic moisturizer or 2–3 drops of squalane or jojoba oil works well for slip. Pressure for lymphatic gliding should feel barely heavier than a coin resting on skin.`;
   }
   if (/eye|puff|squint|crow/.test(lower)) {
-    return `[Local preview reply · ${coachName}] Rest your ring fingers lightly along the outer bony corners during lower-lid lifts so the skin stays calm, and always finish with Warm Eye Palming. Avoid strong squeezing if you have eye-pressure concerns.`;
+    return `Rest your ring fingers lightly along the outer bony corners during lower-lid lifts so the skin stays calm, and always finish with Warm Eye Palming. Avoid strong squeezing if you have eye-pressure concerns.`;
   }
-  return `[Local preview reply · ${coachName}] Thanks for sharing! Keep effort around an easy 4 out of 10 with smooth nasal breathing, and feel free to tap "Swap Move" or "Easier" mid-session anytime. Connect a live backend later to chat directly with a human coach.`;
+  return `Thanks for your note for ${coachName}. Keep effort around an easy 4 out of 10 with smooth nasal breathing, and tap "Swap Move" or "Easier" mid-session anytime. Direct 1-on-1 replies from our instructors are coming soon.`;
 }

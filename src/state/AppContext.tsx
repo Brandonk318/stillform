@@ -870,7 +870,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (source: NonNullable<UserState['connectedWearable']>) => {
       const reading = simulateWearableSync(source);
       setUser((prev) => ({ ...prev, connectedWearable: source, wearable: reading }));
-      notify('Sample wearable preview synced locally.', 'sage');
+      notify('Sample wearable reading loaded.', 'sage');
     },
     [notify],
   );
@@ -878,20 +878,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const importWearableReading: AppContextValue['importWearableReading'] = useCallback(
     (reading) => {
       setUser((prev) => ({ ...prev, connectedWearable: reading.source, wearable: reading }));
-      notify('Wearable JSON snapshot imported locally.', 'sage');
+      notify('Health JSON snapshot imported.', 'sage');
     },
     [notify],
   );
 
   const disconnectWearable = useCallback(() => {
     setUser((prev) => ({ ...prev, connectedWearable: null, wearable: null }));
-    notify('Wearable preview disconnected.');
+    notify('Wearable reading cleared.');
   }, [notify]);
 
   const changePlan: AppContextValue['changePlan'] = useCallback(
     (planId) => {
       setUser((prev) => ({ ...prev, billing: switchBillingPlan(prev.billing, planId) }));
-      notify(planId === 'free' ? 'Switched to Free Forever.' : 'Plan updated (local sandbox billing).', 'sage');
+      notify(planId === 'free' ? 'Switched to Free Forever.' : 'Full Studio early access unlocked (no charge).', 'sage');
     },
     [notify],
   );
@@ -917,7 +917,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const restoreReceipt: AppContextValue['restoreReceipt'] = useCallback(
     (platform) => {
       setUser((prev) => ({ ...prev, billing: restoreSampleReceipt(prev.billing, platform) }));
-      notify('Sample cross-platform receipt restored locally.', 'sage');
+      notify('Membership receipt restored.', 'sage');
     },
     [notify],
   );

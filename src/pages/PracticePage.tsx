@@ -609,7 +609,7 @@ export function PracticePage() {
                         </span>
                       )}
                       <span className={prog.isFreePreview ? 'tag tag-sage' : 'tag'}>
-                        {prog.isFreePreview ? 'Free' : 'Full Studio (local preview unlocked)'}
+                        {prog.isFreePreview ? 'Free' : 'Full Studio · Early access'}
                       </span>
                     </div>
                     <h2>{prog.title}</h2>
@@ -662,7 +662,7 @@ export function PracticePage() {
         </div>
       )}
 
-      {/* === FULL 700+ EXERCISE LIBRARY === */}
+      {/* === FULL 913 EXERCISE LIBRARY === */}
       {practiceSection === 'library' && (
         <div className="stack-md">
           <div className="surface surface-pad stack-md">

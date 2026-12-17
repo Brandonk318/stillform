@@ -14,9 +14,24 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='18' fill='%23231F1D'/%3E%3Cpath d='M32 13C23.5 13 18 19.8 18 29.2C18 40.2 24.4 51 32 51C39.6 51 46 40.2 46 29.2C46 19.8 40.5 13 32 13Z' stroke='%23F6F2EC' stroke-width='2.4'/%3E%3Cpath d='M23.5 31C26 35.5 28.8 38.2 32 38.2C35.2 38.2 38 35.5 40.5 31' stroke='%23D3856C' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M32 19V25' stroke='%238FA995' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"
     />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Stillform" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Stillform" />
+    <meta property="og:title" content="Stillform — Facial Sculpting &amp; Gentle Movement Studio" />
+    <meta
+      property="og:description"
+      content="913 safety-tagged exercises, 57-muscle face yoga, bed Pilates, chair mobility, custom workout maker, and offline PWA mode — with 100% on-device camera privacy."
+    />
+    <meta property="og:image" content="./icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Stillform — Facial Sculpting &amp; Gentle Movement Studio" />
+    <meta
+      name="twitter:description"
+      content="Privacy-first guided facial sculpting, 57-muscle face yoga, bed Pilates, chair mobility, and restorative yoga. Works offline."
+    />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,6 +42,12 @@
     <title>Stillform — Facial Sculpting &amp; Gentle Movement Studio</title>
   </head>
   <body>
+    <noscript>
+      <div style="max-width:540px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.6;color:#231F1D;">
+        <h1 style="margin-top:0;">Stillform requires JavaScript</h1>
+        <p>Please enable JavaScript in your browser to use the Stillform guided facial sculpting, custom workout maker, and offline studio.</p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -194,6 +194,7 @@ export function ArchivePage() {
   const [shareWorkout, setShareWorkout] = useState<CustomWorkout | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
   const [inspectedExercise, setInspectedExercise] = useState<Exercise | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!importOpen && !shareWorkout && !inspectedExercise) return;
@@ -923,18 +924,36 @@ export function ArchivePage() {
                               <RotateCcw size={15} aria-hidden="true" />
                               Restore
                             </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger-soft btn-sm"
-                              onClick={() => {
-                                if (window.confirm(`Permanently delete "${w.title}"? This cannot be undone.`)) {
-                                  deleteCustomWorkoutPermanent(w.id);
-                                }
-                              }}
-                            >
-                              <Trash2 size={15} aria-hidden="true" />
-                              Delete permanently
-                            </button>
+                            {confirmDeleteId === w.id ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn btn-danger-soft btn-sm"
+                                  onClick={() => {
+                                    setConfirmDeleteId(null);
+                                    deleteCustomWorkoutPermanent(w.id);
+                                  }}
+                                >
+                                  Confirm delete
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn btn-danger-soft btn-sm"
+                                onClick={() => setConfirmDeleteId(w.id)}
+                              >
+                                <Trash2 size={15} aria-hidden="true" />
+                                Delete permanently
+                              </button>
+                            )}
                           </div>
                         ) : (
                           <>

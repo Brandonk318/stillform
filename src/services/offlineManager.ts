@@ -244,7 +244,7 @@ class OfflineManager {
     } catch {
       // keep base list
     }
-    const cache = await window.caches.open('stillform-shell-v3');
+    const cache = await window.caches.open('stillform-shell-v4');
     let cached = 0;
     let processed = 0;
     for (const u of urls) {

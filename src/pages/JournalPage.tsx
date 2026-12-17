@@ -592,9 +592,8 @@ export function JournalPage() {
           <div className="callout">
             <Activity size={18} aria-hidden="true" />
             <div>
-              <strong>Browser integration boundary:</strong> Native Apple HealthKit and Google Fit / Health Connect APIs
-              require an installed iOS/Android shell (e.g., Capacitor or React Native). In this local web build, you can
-              import a real JSON health export file or test with a clearly labeled{' '}<em>simulated preview</em>{' '}reading.
+              <strong>Web health sync:</strong> Web browsers can&rsquo;t read Apple Health or Google Health Connect
+              directly. Import a JSON export from your health app below, or preview the layout with a sample reading.
             </div>
           </div>
 
@@ -611,13 +610,13 @@ export function JournalPage() {
           </div>
 
           <div className="row">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => connectWearablePreview(selectedSource)}>
-              Sync sample preview
-            </button>
-            <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+            <label className="btn btn-primary btn-sm" style={{ cursor: 'pointer' }}>
               <Upload size={14} /> Import JSON snapshot
               <input type="file" accept="application/json,.json" className="sr-only" onChange={handleWearableFile} />
             </label>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => connectWearablePreview(selectedSource)}>
+              Try sample reading
+            </button>
             {user.wearable && (
               <button type="button" className="btn btn-ghost btn-sm" onClick={disconnectWearable}>
                 Disconnect
@@ -629,7 +628,7 @@ export function JournalPage() {
             <div className="stack-sm" style={{ marginTop: 8 }}>
               <div className="row">
                 <span className={user.wearable.isSimulated ? 'tag tag-amber' : 'tag tag-sage'}>
-                  {user.wearable.isSimulated ? 'Simulated preview reading' : 'Imported from your JSON file'}
+                  {user.wearable.isSimulated ? 'Sample preview reading' : 'Imported from your JSON file'}
                 </span>
                 <span className="meta-line">Synced {new Date(user.wearable.syncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
               </div>

@@ -11,7 +11,7 @@ export const LIVE_SESSIONS: LiveSession[] = [
     style: 'facial_sculpt',
     boost: 'lymphatic',
     durationMin: 15,
-    startsLabel: 'In progress · Join anytime',
+    startsLabel: 'Featured · Start anytime',
     isLiveNow: true,
     twoWayCameraOptional: true,
     spotsOpen: 14,
@@ -205,7 +205,7 @@ export const COACH_PROFILES: CoachProfile[] = [
     specialty: 'Facial Sculpting, Lymphatics & Symmetry',
     credentials: 'Certified Facial Movement & Myofunctional Educator',
     bio: 'Focuses on isolating cheek and eyelid lifts without creating compensatory forehead lines, plus TMJ-safe unwinding.',
-    responseNote: 'Sample local preview · typical live reply < 24h',
+    responseNote: 'Instant guided tips · direct 1-on-1 replies coming soon',
   },
   {
     id: 'coach_priya',
@@ -213,7 +213,7 @@ export const COACH_PROFILES: CoachProfile[] = [
     specialty: 'Wall Pilates, Bed Pilates & Post-Injury Care',
     credentials: 'Comprehensive Pilates Instructor & Mobility Specialist',
     bio: 'Helps adapt routines around cervical spine sensitivity, knee discomfort, and gradual post-op return to gentle movement.',
-    responseNote: 'Sample local preview · typical live reply < 24h',
+    responseNote: 'Instant guided tips · direct 1-on-1 replies coming soon',
   },
   {
     id: 'coach_evelyn',
@@ -221,7 +221,7 @@ export const COACH_PROFILES: CoachProfile[] = [
     specialty: 'Wheelchair Adaptive, Senior & Balance Tracks',
     credentials: 'E-RYT 500 · Accessible Yoga & Tai Chi Facilitator',
     bio: 'Specializes in dignified, joyful 10-minute seated and counter-supported routines tailored to every mobility profile.',
-    responseNote: 'Sample local preview · typical live reply < 24h',
+    responseNote: 'Instant guided tips · direct 1-on-1 replies coming soon',
   },
 ];
 
@@ -231,7 +231,7 @@ export const INITIAL_COACH_MESSAGES: Record<string, CoachMessage[]> = {
       id: 'cm_1',
       coachId: 'coach_hana',
       sender: 'coach',
-      body: 'Welcome to Stillform. Whenever you have a question about hand pressure, facial oil slip, or keeping your eyes relaxed during cheek squats, leave a note here. (Note: in this local build, replies below are simulated preview responses.)',
+      body: 'Welcome to Stillform. Ask a question anytime about hand pressure, facial oil slip, or keeping your eyes relaxed during cheek squats for instant guided tips while live 1-on-1 messaging prepares to launch.',
       createdAt: 'Today · 8:00 AM',
       isLocalPreviewReply: true,
     },
